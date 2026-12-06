@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101711">
+<title>GLYPHBOUND — Cinematic 3D Preview 0.6</title>
+<style>
+:root{color-scheme:dark;--gold:#d8c18b;--mint:#c5d5a8}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101711;color:#eee9d8;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
+.panel{background:linear-gradient(145deg,#171d16e8,#101711e8);border:1px solid #c9c1a044;border-radius:13px;box-shadow:0 8px 30px #0008,inset 0 0 22px #d8c89b0b;backdrop-filter:blur(12px)}
+#hud{position:fixed;top:env(safe-area-inset-top,8px);left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+#brand{padding:10px 13px;letter-spacing:2px;font-size:11px;color:var(--mint);font-weight:800}
+#brand small{display:block;color:#a9aa91;font-size:8px;letter-spacing:2px;margin-top:3px}
+#stats{padding:9px 11px;min-width:140px;text-align:right;font-size:10px;color:#dedbc9}
+.bar{height:5px;background:#333a2a;border-radius:9px;margin-top:4px;overflow:hidden}.bar i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#718d55,#c7b77a)}
+#objective{position:fixed;top:82px;left:10px;padding:9px 12px;font-size:9px;line-height:1.5;color:#d0cdb9;pointer-events:none}
+#objective b{color:var(--gold);letter-spacing:1px}
+#controls{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 13px);display:flex;align-items:end;justify-content:space-between;padding:0 15px;pointer-events:none}
+#stick{width:112px;height:112px;border:1px solid #c5d5a866;border-radius:50%;background:radial-gradient(circle,#344b3299,#07130e99);position:relative;pointer-events:auto;touch-action:none;box-shadow:0 0 28px #a9bd7c1e}
+#knob{position:absolute;width:42px;height:42px;left:34px;top:34px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#f0ead9,#8a9b69);box-shadow:0 0 16px #d6d9a088}
+#buttons{display:flex;gap:9px;pointer-events:auto}
+button{font:800 9px system-ui;letter-spacing:1px;color:#f0ead9;border:1px solid #c5d5a877;background:linear-gradient(145deg,#354a31,#0b1c13);border-radius:50%;width:66px;height:66px;box-shadow:0 7px 22px #0009;touch-action:manipulation}
+button:active{transform:scale(.94);filter:brightness(1.35)}
+#strike{border-color:#d9bd8399;color:#ffe9b8}
+#hint{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 130px);left:50%;transform:translateX(-50%);font-size:9px;color:#d1d9c1;text-shadow:0 2px 8px #000;white-space:nowrap;pointer-events:none}
+#toast{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);padding:11px 15px;font-size:11px;opacity:0;transition:opacity .2s;pointer-events:none}
+#menu{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at center,#273d279c,#020705ef 78%)}
+#card{width:min(410px,100%);text-align:center;padding:27px 21px}
+#eyebrow{font-size:9px;letter-spacing:4px;color:#c5d5a8}
+h1{font-size:clamp(34px,10vw,54px);line-height:.94;letter-spacing:3px;margin:13px 0;color:#e1d4aa;text-shadow:0 0 18px #c4b37a88}
+#card p{font-size:11px;line-height:1.7;color:#bed2c2}
+#enter{width:100%;height:auto;border-radius:9px;padding:15px;margin-top:12px;background:linear-gradient(90deg,#45583b,#796b45);color:#f0e8cc;border:1px solid #d9ff9a}
+@media(min-width:700px){#controls{max-width:760px;margin:auto}#hint{bottom:135px}}
+</style>
+</head>
+<body>
+<div id="hud"><div id="brand" class="panel">GLYPHBOUND <small>CINEMATIC 3D · VISUAL OVERHAUL 0.6</small></div><div id="stats" class="panel">VITALITY <span id="hp">100</span><div class="bar"><i id="hpbar"></i></div><div style="margin-top:5px">SHARDS <span id="shards">0</span> · CORRUPTED <span id="kills">0</span></div></div></div>
+<div id="objective" class="panel"><b>THE SUNKEN GLADE</b><br>Explore the forest · Find the shrine</div>
+<div id="controls"><div id="stick"><div id="knob"></div></div><div id="buttons"><button id="dash">PHASE<br>DASH</button><button id="strike">RUNE<br>STRIKE</button></div></div>
+<div id="hint">DRAG TO MOVE · TAP RUNE STRIKE TO ATTACK</div><div id="toast" class="panel"></div>
+<div id="menu"><div id="card" class="panel"><div id="eyebrow">A NEW DIMENSION AWAKENS</div><h1>GLYPH<br>BOUND</h1><div style="color:#d9bd83;font-size:10px;letter-spacing:3px">THE VERDANT CIPHER</div><p>Step into the first cinematic 3D experiment. Explore a living isometric forest, face a corrupted guardian and awaken the ancient shrine.</p><button id="enter">ENTER THE GLYPHWOOD</button><p style="font-size:9px;color:#819b88">THREE.JS VISUAL EXPERIMENT · MAIN BETA 0.5 UNCHANGED</p></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+(()=>{
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x17231a);scene.fog=new THREE.FogExp2(0x17231a,.027);
+const camera=new THREE.OrthographicCamera(-13,13,8,-8,.1,100);camera.position.set(15,19,15);camera.lookAt(0,0,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.prepend(renderer.domElement);
+const hemi=new THREE.HemisphereLight(0xcbd8bd,0x293022,2.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe5b6,3.0);sun.position.set(-9,17,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;sun.shadow.bias=-.0003;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x8ca8bb,.65);fill.position.set(10,8,-10);scene.add(fill);
+const mat=(color,roughness=.9,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const groundMat=mat(0x48523a),grassMat=[mat(0x536342),mat(0x606b47),mat(0x3d5038),mat(0x69704c)],bark=mat(0x594632),leafMats=[mat(0x344b32),mat(0x43583a),mat(0x526442),mat(0x65704b)],stone=mat(0x777766),stoneLight=mat(0x96927a),gold=mat(0xc6a96d,.48,.55),armor=mat(0x48534b,.48,.55),dark=mat(0x202a24,.72,.25),cloth=mat(0x4d5841),skin=mat(0xc4b69a),enemyMat=mat(0x51483c),glowMat=new THREE.MeshStandardMaterial({color:0xd8ed9b,emissive:0x9bc65a,emissiveIntensity:2.2,roughness:.4});
+const geo={sphere:new THREE.SphereGeometry(1,12,10),box:new THREE.BoxGeometry(1,1,1),cyl:new THREE.CylinderGeometry(1,1,1,8),cone:new THREE.ConeGeometry(1,1,8)};
+function mesh(g,m,parent,x=0,y=0,z=0,sx=1,sy=1,sz=1){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+const floor=mesh(new THREE.PlaneGeometry(70,70),groundMat,scene,0,-.12,0,1,1,1);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;
+const world=new THREE.Group();scene.add(world);
+for(let i=0;i<950;i++){const x=(Math.random()-.5)*48,z=(Math.random()-.5)*48;const tuft=mesh(geo.cone,grassMat[i%grassMat.length],world,x,.07,z,.045,.16+Math.random()*.18,.045);tuft.rotation.z=(Math.random()-.5)*.35;tuft.rotation.x=(Math.random()-.5)*.3}
+for(let i=0;i<230;i++){const x=(Math.random()-.5)*48,z=(Math.random()-.5)*48;const peb=mesh(geo.sphere,i%3?stone:grassMat[2],world,x,.035,z,.07+Math.random()*.12,.035,.06+Math.random()*.1);peb.rotation.y=Math.random()*3}
+function makeTree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);world.add(g);mesh(new THREE.CylinderGeometry(.22,.38,2.5,7),bark,g,0,1.15,0);for(let j=0;j<3;j++){const crown=mesh(new THREE.IcosahedronGeometry(1,1),leafMats[(j+Math.floor(Math.random()*3))%4],g,(Math.random()-.5)*.45,2.25+j*.58,(Math.random()-.5)*.4,1.05-j*.12,.85+j*.12,1);crown.rotation.y=Math.random()*3}mesh(geo.sphere,leafMats[2],g,-.55,2.1,.1,.65,.55,.62);return g}
+for(let i=0;i<95;i++){let x=(Math.random()-.5)*43,z=(Math.random()-.5)*43;if(Math.hypot(x,z)>5)makeTree(x,z,.72+Math.random()*.7)}
+function makeRock(x,z,s=1){const r=mesh(new THREE.DodecahedronGeometry(1,0),stone,world,x,.38*s,z,.55*s,.42*s,.48*s);r.rotation.set(Math.random(),Math.random(),Math.random());return r}
+for(let i=0;i<52;i++){let x=(Math.random()-.5)*40,z=(Math.random()-.5)*40;if(Math.hypot(x,z)>4)makeRock(x,z,.5+Math.random()*.9)}
+// Ruined stone circle around the old shrine
+const shrine=new THREE.Group();shrine.position.set(5,0,-5);world.add(shrine);
+for(let i=0;i<8;i++){const a=i*Math.PI/4;const p=mesh(new THREE.BoxGeometry(.55,1.7,.55),i%2?stone:stoneLight,shrine,Math.cos(a)*2.1,.85,Math.sin(a)*2.1);p.rotation.y=-a}
+mesh(new THREE.CylinderGeometry(1.35,1.55,.25,8),stoneLight,shrine,0,.15,0);
+const runeRing=new THREE.Mesh(new THREE.TorusGeometry(1.05,.035,6,48),glowMat);runeRing.rotation.x=Math.PI/2;runeRing.position.y=.35;shrine.add(runeRing);
+const obelisk=mesh(new THREE.OctahedronGeometry(.8,0),stoneLight,shrine,0,1.35,0,.7,1.55,.7);obelisk.rotation.y=Math.PI/4;
+const rune=mesh(new THREE.TorusGeometry(.38,.045,8,24),glowMat,shrine,0,1.4,0);rune.rotation.x=Math.PI/2;
+const hero=new THREE.Group();scene.add(hero);
+mesh(new THREE.CylinderGeometry(.24,.3,.72,8),armor,hero,0,1.05,0);
+mesh(new THREE.SphereGeometry(.27,12,10),skin,hero,0,1.62,0,1,1.08,.92);
+const helm=mesh(new THREE.ConeGeometry(.31,.52,6),dark,hero,0,1.94,0);helm.rotation.y=Math.PI/6;
+mesh(new THREE.BoxGeometry(.48,.12,.16),gold,hero,0,1.78,.03);
+mesh(new THREE.BoxGeometry(.1,.55,.32),gold,hero,0,1.12,.23);
+mesh(new THREE.BoxGeometry(.38,.2,.36),cloth,hero,0,.55,0);
+for(const side of [-1,1]){mesh(new THREE.SphereGeometry(.16,8,8),gold,hero,side*.29,1.35,0,1,1.35,1);mesh(new THREE.CylinderGeometry(.095,.12,.62,7),armor,hero,side*.18,.47,0);mesh(new THREE.SphereGeometry(.13,8,8),dark,hero,side*.18,.14,.02)}
+const sword=new THREE.Group();hero.add(sword);mesh(new THREE.BoxGeometry(.09,.75,.12),stoneLight,sword,0,.08,.0);mesh(new THREE.BoxGeometry(.36,.07,.16),gold,sword,0,-.25,0);mesh(new THREE.CylinderGeometry(.045,.05,.3,7),bark,sword,0,-.43,0);sword.position.set(.48,1.05,.15);sword.rotation.z=-.35;
+const heroAura=new THREE.PointLight(0xb6d985,1.1,4);heroAura.position.y=1.5;hero.add(heroAura);
+function makeEnemy(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(new THREE.SphereGeometry(.43,10,8),enemyMat,g,0,.85,0,1,1.25,.9);mesh(new THREE.SphereGeometry(.27,10,8),dark,g,0,1.45,.05,1.15,.9,1);for(const s of [-1,1]){const horn=mesh(new THREE.ConeGeometry(.12,.55,6),stoneLight,g,s*.24,1.78,0);horn.rotation.z=s*.42;mesh(new THREE.SphereGeometry(.055,8,8),glowMat,g,s*.12,1.48,.28)}for(const s of [-1,1])mesh(new THREE.CylinderGeometry(.1,.13,.48,7),enemyMat,g,s*.22,.35,0);g.userData={hp:3,phase:Math.random()*6,alive:true,hit:0};return g}
+const enemies=[];for(let i=0;i<7;i++){let a=i/7*Math.PI*2,r=6+Math.random()*5;enemies.push(makeEnemy(Math.cos(a)*r,Math.sin(a)*r))}
+const particles=[];function burst(pos,color=0xd9c58a,count=18){for(let i=0;i<count;i++){const p=mesh(new THREE.SphereGeometry(.055,6,5),new THREE.MeshBasicMaterial({color,transparent:true}),scene,pos.x,pos.y,pos.z);p.userData={v:new THREE.Vector3((Math.random()-.5)*4,Math.random()*3,(Math.random()-.5)*4),life:.45+Math.random()*.45};particles.push(p)}}
+let hp=100,shards=0,kills=0,started=false,last=0,elapsed=0,attackT=0,dashT=0,dashCd=0,invuln=0,combo=0,comboTime=0,moveX=0,moveZ=0;const keys={};let toastTimer;
+function notify(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,1450)}
+function attack(){if(!started||attackT>0)return;attackT=.42;combo=comboTime>0?(combo+1)%3:0;comboTime=.85;let hits=0;for(const e of enemies){if(!e.userData.alive)continue;const d=e.position.distanceTo(hero.position);if(d<2.65){e.userData.hp--;e.userData.hit=.24;hits++;burst(e.position.clone().add(new THREE.Vector3(0,1,0)),0xe6cf91,12);if(e.userData.hp<=0){e.userData.alive=false;scene.remove(e);kills++;shards++;burst(e.position,0xc6d99a,25)}}}if(hits)notify(combo===2?'VERDANT FINISH!':'RUNE STRIKE · '+hits+' HIT');else notify('RUNE STRIKE');if(combo===2)heroAura.intensity=3.5}
+function dash(){if(!started||dashCd>0)return;dashT=.24;dashCd=2.1;invuln=.48;burst(hero.position.clone().add(new THREE.Vector3(0,.8,0)),0xaec7c1,20)}
+$('enter').onclick=()=>{$('menu').style.display='none';started=true;notify('THE GLYPHWOOD STIRS…')};$('strike').onclick=attack;$('dash').onclick=dash;
+const stick=$('stick'),knob=$('knob');let pointer=null;
+function stickMove(e){const r=stick.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y),lim=35;if(d>lim){x=x/d*lim;y=y/d*lim}moveX=x/lim;moveZ=y/lim;knob.style.transform='translate('+x+'px,'+y+'px)'}
+stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);stickMove(e)});stick.addEventListener('pointermove',e=>{if(pointer===e.pointerId)stickMove(e)});function endStick(e){if(pointer!==e.pointerId)return;pointer=null;moveX=moveZ=0;knob.style.transform='translate(0,0)'}stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '){e.preventDefault();attack()}if(e.key==='Shift')dash()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;if(started){let x=moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),z=moveZ+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(x,z);if(len>1){x/=len;z/=len}const speed=dashT>0?11:4.1;hero.position.x=THREE.MathUtils.clamp(hero.position.x+x*speed*dt,-17,17);hero.position.z=THREE.MathUtils.clamp(hero.position.z+z*speed*dt,-17,17);if(len>.08){hero.rotation.y=Math.atan2(x,z);hero.position.y=Math.sin(elapsed*12)*.035}else hero.position.y=Math.sin(elapsed*2.2)*.018;
+dashT=Math.max(0,dashT-dt);dashCd=Math.max(0,dashCd-dt);attackT=Math.max(0,attackT-dt);invuln=Math.max(0,invuln-dt);comboTime=Math.max(0,comboTime-dt);heroAura.intensity=THREE.MathUtils.lerp(heroAura.intensity,1.1,dt*5);
+if(attackT>0){sword.rotation.z=-.35-Math.sin((.42-attackT)/.42*Math.PI)*1.8}
+else sword.rotation.z=THREE.MathUtils.lerp(sword.rotation.z,-.35,dt*12);
+for(const e of enemies){if(!e.userData.alive)continue;e.userData.phase+=dt;e.userData.hit=Math.max(0,e.userData.hit-dt);e.position.y=Math.sin(e.userData.phase*3)*.06;const dx=hero.position.x-e.position.x,dz=hero.position.z-e.position.z,d=Math.hypot(dx,dz);if(d<8&&d>1.05){e.position.x+=dx/d*dt*.95;e.position.z+=dz/d*dt*.95}if(d<1.05&&invuln<=0){hp=Math.max(0,hp-10);invuln=.8;burst(hero.position.clone().add(new THREE.Vector3(0,1,0)),0xff8975,8);if(hp===0){hp=100;hero.position.set(0,0,0);notify('THE GLADE RESTORES YOUR STRENGTH')}}}
+if(hero.position.distanceTo(new THREE.Vector3(5,0,-5))<2.0&&shards<3){shards=3;burst(shrine.position.clone().add(new THREE.Vector3(0,2,0)),0xd8ed9b,45);notify('THE VERDANT SHRINE AWAKENS · +3 SHARDS')}
+for(let i=particles.length-1;i>=0;i--){const p=particles[i],u=p.userData;p.position.addScaledVector(u.v,dt);u.v.y-=5*dt;u.life-=dt;p.scale.multiplyScalar(.985);p.material.opacity=Math.max(0,u.life);if(u.life<=0){scene.remove(p);p.geometry.dispose();p.material.dispose();particles.splice(i,1)}}
+$('hp').textContent=hp;$('hpbar').style.width=hp+'%';$('shards').textContent=shards;$('kills').textContent=kills;
+}
+const target=new THREE.Vector3(hero.position.x,0,hero.position.z);camera.position.lerp(new THREE.Vector3(target.x+15,19,target.z+15),Math.min(1,dt*4));camera.lookAt(target);
+runeRing.rotation.z=elapsed*.35;runeRing.material.emissiveIntensity=1.5+Math.sin(elapsed*2)*.8;obelisk.rotation.y+=dt*.12;
+renderer.render(scene,camera)}
+loop();
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);const aspect=innerWidth/innerHeight;const view=8;camera.left=-view*aspect;camera.right=view*aspect;camera.top=view;camera.bottom=-view;camera.updateProjectionMatrix()});
+})();
+</script>
+</body></html>
