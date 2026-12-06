@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050a0b"><title>GLYPHBOUND — The Verdant Cipher | Beta 0.2</title>
+<style>
+:root{--mint:#9dffbd;--lime:#d6ff62;--gold:#ffd27a;--panel:rgba(4,13,14,.82)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030809;color:#eaffef;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;touch-action:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;background:#06100e}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.58) 100%)}
+#top{position:fixed;top:env(safe-area-inset-top,8px);left:0;right:0;padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px}
+.panel{background:linear-gradient(135deg,rgba(5,18,17,.9),rgba(5,10,13,.76));border:1px solid rgba(157,255,189,.26);box-shadow:0 0 20px #64ff9c18,inset 0 0 18px #6aff9910;border-radius:10px;padding:8px 10px;backdrop-filter:blur(8px)}
+#brand{font-size:11px;letter-spacing:2px;color:var(--mint);text-shadow:0 0 10px #8cffb8}
+#subtitle{font-size:8px;color:#a8bdb0;margin-top:3px;letter-spacing:1px}
+#stats{min-width:126px;font-size:9px;line-height:1.6;text-align:right;color:#c8e8d1}
+.bar{height:5px;background:#20352b;border-radius:9px;overflow:hidden;margin-top:3px}.fill{height:100%;width:100%;background:linear-gradient(90deg,#4de18a,#d6ff62);box-shadow:0 0 8px #9dffbd}
+#quest{position:fixed;top:78px;left:12px;max-width:65%;font-size:9px;line-height:1.5;color:#c6d9cb;pointer-events:none}
+#quest b{color:var(--gold);letter-spacing:1px}
+#bottom{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;justify-content:space-between;align-items:end;padding:0 15px;pointer-events:none}
+#joy{width:116px;height:116px;border:1px solid #a5ffc34a;border-radius:50%;background:radial-gradient(circle,#19312699,#07120f88);position:relative;pointer-events:auto;touch-action:none;box-shadow:0 0 25px #5eff9417}
+#nub{position:absolute;width:42px;height:42px;left:37px;top:37px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9ffe7,#4eaa77);box-shadow:0 0 15px #79ffa8aa;border:1px solid #d9ffe7}
+.actions{display:grid;grid-template-columns:repeat(2,64px);gap:9px;pointer-events:auto}
+.action{width:64px;height:64px;border-radius:50%;border:1px solid #b7ffce77;background:radial-gradient(circle at 35% 25%,#355c46,#0b1712);color:#eaffed;font: bold 9px monospace;letter-spacing:1px;box-shadow:0 0 17px #65ff8a26,inset 0 0 12px #aaffbd22;touch-action: manipulation}
+.action:active{transform:scale(.92);filter:brightness(1.5)}#attack{border-color:#ffd27a99;color:#ffe3aa}#dash{border-color:#8bdfff99;color:#b7eaff}
+#toast{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);padding:12px 16px;border:1px solid #baffce66;border-radius:10px;background:#04100ee8;color:#eaffef;text-align:center;font-size:11px;line-height:1.6;max-width:85%;opacity:0;transition:opacity .25s;pointer-events:none;text-shadow:0 0 9px #8cffb8}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at center,#10251caa,#020607ee 75%);z-index:5}
+#menuCard{width:min(430px,100%);text-align:center;padding:25px 20px;border:1px solid #aaffbd55;border-radius:16px;background:linear-gradient(150deg,#0b1b15ed,#040a0bee);box-shadow:0 0 50px #57ff8a22}
+h1{font-size:clamp(27px,8vw,42px);line-height:1;margin:8px 0;color:#caff9a;letter-spacing:3px;text-shadow:0 0 8px #a6ff76,0 0 28px #69ff9b}
+#menuCard p{font-size:11px;line-height:1.7;color:#b7cbbd}
+#start{margin-top:12px;padding:14px 25px;width:100%;border-radius:8px;border:1px solid #d9ff9a;background:linear-gradient(90deg,#234b35,#4c7035);color:#f2ffdc;font:bold 12px monospace;letter-spacing:2px;box-shadow:0 0 22px #8cff7a44}
+.small{font-size:9px!important;color:#829b8a!important}
+#sound{position:fixed;right:12px;top:78px;pointer-events:auto;background:#07130fc9;border:1px solid #aaffbd55;color:#d7ffe1;border-radius:7px;padding:7px 9px;font:9px monospace}
+#levelup{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#020907bb;z-index:4}
+#levelCard{width:min(340px,90%);padding:20px;border:1px solid #ffe29a88;border-radius:12px;background:#09140ff2;text-align:center}
+#levelCard h2{color:#ffe29a;font-size:18px}
+.choice{display:block;width:100%;margin:8px 0;padding:12px;border-radius:7px;background:#14291e;border:1px solid #9dffbd66;color:#eaffef;font:10px monospace}
+@media(min-width:700px){#bottom{max-width:720px;margin:auto}#quest{font-size:11px}}
+</style></head>
+<body>
+<canvas id="game"></canvas><div id="vignette"></div>
+<div id="top"><div class="panel"><div id="brand">GLYPHBOUND // 02</div><div id="subtitle">THE VERDANT CIPHER</div></div><div id="stats" class="panel"><div>VITALITY <span id="hptext">100</span></div><div class="bar"><div id="hpbar" class="fill"></div></div><div>SHARDS <span id="shards">0</span> · LV <span id="lv">1</span></div><div>XP <span id="xp">0</span>/<span id="need">40</span></div></div></div>
+<div id="quest" class="panel"><b id="questname">FIRST TRACE</b><br><span id="questdesc">Find the glowing rune obelisk.</span><br><span id="questprogress" style="color:#8ea999">Explore · collect shards · defeat corrupted</span></div>
+<button id="sound">♫ SOUND ON</button>
+<canvas id="minimap" width="132" height="132" style="position:fixed;right:12px;top:118px;width:104px;height:104px;border:1px solid #aaffbd66;border-radius:9px;background:#04100dcc;box-shadow:0 0 18px #65ff8a22;pointer-events:none"></canvas>
+<div id="bottom"><div id="joy"><div id="nub"></div></div><div class="actions"><button class="action" id="dash">PHASE<br>DASH</button><button class="action" id="attack">ARC<br>STRIKE</button></div></div>
+<div id="toast"></div>
+<div id="menu"><div id="menuCard"><div style="font-size:10px;letter-spacing:4px;color:#9dffbd">A LIVING GLYPH WORLD</div><h1>GLYPH<br>BOUND</h1><div style="font-size:10px;color:#ffe29a;letter-spacing:2px">THE VERDANT CIPHER</div><p>A forgotten forest has begun speaking in symbols. The old runes are waking. Follow their light, break the corruption, and discover what waits beneath the roots.</p><p class="small">MOBILE ACTION ADVENTURE · PROCEDURAL ASCII WORLD<br>Touch controls · sound effects · persistent progress</p><button id="start">ENTER THE GLYPHWOOD</button><p class="small">BETA 0.2 · FOG OF WAR · TREASURE CACHES · MINI-MAP</p></div></div>
+<div id="levelup"><div id="levelCard"><h2>RUNE RESONANCE</h2><p style="font-size:10px;color:#b9cdbd">Choose an upgrade</p><button class="choice" data-up="edge">✦ SHARPENED SIGIL — +25% strike damage</button><button class="choice" data-up="heart">✦ HEARTROOT — restore 35 vitality</button><button class="choice" data-up="step">✦ WINDSTEP — faster movement</button></div></div>
+<script>
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
+let W,H,DPR,cam={x:0,y:0},running=false,last=0,worldSeed=9182;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const tile=28,worldW=90,worldH=90,tiles=[],enemies=[],particles=[],floaters=[];
+let player={x:worldW*tile/2,y:worldH*tile/2,r:9,hp:100,max:100,damage:24,speed:145,dirX:0,dirY:-1,atk:0,dash:0,inv:0,xp:0,lv:1,shards:0};
+let obelisk={x:worldW*tile/2+tile*8,y:worldH*tile/2-tile*7,active:false};
+let chests=[], discovered=new Set(), kills=0, openedChests=0, questStage=0;
+for(let i=0;i<12;i++){let x,y,tries=0;do{x=(8+Math.random()*(worldW-16))*tile;y=(8+Math.random()*(worldH-16))*tile;tries++}while((solid(x,y)||Math.hypot(x-player.x,y-player.y)<tile*7)&&tries<100);if(tries<100)chests.push({x,y,opened:false});}
+let joy={x:0,y:0,on:false,id:null},keys={};let sound=true,audio=null,shake=0,elapsed=0;
+const glyphs=['░','▒','▓','╱','╲','╳','┼','╬','╪','╫','╭','╮','╰','╯','┤','├','┬','┴','⌁','⌘','∆','◈','◇','◆','✧','✦','♧','♤','♠','†','‡','⌖','⌬','∴','∵','⋇','⋈','⟡','⟁','ᚱ','ᚷ','ᛟ'];
+function hash(x,y){let n=Math.sin(x*127.1+y*311.7+worldSeed)*43758.5453;return n-Math.floor(n)}
+function terrain(x,y){let h=hash(x,y),ridge=Math.sin(x*.12)+Math.cos(y*.11);if(h>.91)return 3;if(h>.78)return 2;if(h>.48)return 1;if(ridge>1.45)return 4;return 0}
+for(let y=0;y<worldH;y++)for(let x=0;x<worldW;x++)tiles.push(terrain(x,y));
+function tileAt(x,y){let tx=Math.floor(x/tile),ty=Math.floor(y/tile);if(tx<0||ty<0||tx>=worldW||ty>=worldH)return 4;return tiles[ty*worldW+tx]}
+function solid(x,y){return tileAt(x,y)===4}
+function audioInit(){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
+function tone(freq,dur,type='sine',vol=.035,slide=0){if(!sound)return;audioInit();if(!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),audio.currentTime+dur);g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
+function sfx(name){if(name==='hit'){tone(190,.12,'sawtooth',.045,-100);tone(510,.09,'triangle',.025,100)}if(name==='hurt')tone(110,.24,'square',.05,-45);if(name==='dash'){tone(330,.18,'sine',.04,500)}if(name==='kill'){tone(440,.16,'triangle',.04,350);setTimeout(()=>tone(720,.2,'sine',.03,180),65)}if(name==='rune'){tone(390,.3,'sine',.04,280);setTimeout(()=>tone(590,.45,'sine',.035,400),120)}}
+function toast(t){$('toast').innerHTML=t;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,1900)}
+function addParticles(x,y,n,col){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,v=25+Math.random()*150;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.35+Math.random()*.5,max:.85,col,ch:glyphs[Math.floor(Math.random()*glyphs.length)]})}}
+function spawnEnemy(x,y){enemies.push({x,y,hp:45,max:45,r:9,phase:Math.random()*7,hit:0,alive:true})}
+for(let i=0;i<26;i++){let x,y;do{x=(10+Math.random()*(worldW-20))*tile;y=(10+Math.random()*(worldH-20))*tile}while(Math.hypot(x-player.x,y-player.y)<tile*9||solid(x,y));spawnEnemy(x,y)}
+function xpGain(n){player.xp+=n;if(player.xp>=player.lv*40){player.xp-=player.lv*40;player.lv++;$('levelup').style.display='flex';tone(660,.4,'sine',.04,300)}}
+function update(dt){elapsed+=dt;let mx=joy.x,my=joy.y;if(keys.ArrowLeft||keys.a)mx-=1;if(keys.ArrowRight||keys.d)mx+=1;if(keys.ArrowUp||keys.w)my-=1;if(keys.ArrowDown||keys.s)my+=1;let m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
+if(m>.08){player.dirX=mx;player.dirY=my}
+let speed=player.speed*(player.dash>0?3.5:1);let nx=player.x+mx*speed*dt,ny=player.y+my*speed*dt;if(!solid(nx+Math.sign(mx)*player.r,player.y))player.x=nx;if(!solid(player.x,ny+Math.sign(my)*player.r))player.y=ny;
+player.dash=Math.max(0,player.dash-dt);player.inv=Math.max(0,player.inv-dt);player.atk=Math.max(0,player.atk-dt);
+if(player.inv>0&&Math.random()<.6)addParticles(player.x,player.y,1,'#b6f9ff');
+for(let e of enemies){if(!e.alive)continue;e.phase+=dt;let dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy);if(d<230&&d>20){let vx=dx/d,vy=dy/d,sp=35;e.x+=vx*sp*dt+Math.sin(e.phase*2)*12*dt;e.y+=vy*sp*dt+Math.cos(e.phase*2)*12*dt}if(d<player.r+e.r+3&&player.inv<=0){player.hp-=12;player.inv=.85;shake=7;sfx('hurt');addParticles(player.x,player.y,10,'#ff6d72');if(player.hp<=0){player.hp=player.max;player.x=worldW*tile/2;player.y=worldH*tile/2;toast('The forest returns you to the starting sigil.');}}
+e.hit=Math.max(0,e.hit-dt)}
+for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
+for(let f of floaters){f.y-=25*dt;f.life-=dt}for(let i=floaters.length-1;i>=0;i--)if(floaters[i].life<=0)floaters.splice(i,1);
+if(Math.hypot(player.x-obelisk.x,player.y-obelisk.y)<42&&!obelisk.active){obelisk.active=true;player.shards+=3;xpGain(25);sfx('rune');addParticles(obelisk.x,obelisk.y,55,'#d5ff7a');toast('RUNE AWAKENED · +3 shards · +25 XP<br>The glyphwood has noticed you.');questStage=1}
+for(let chest of chests){if(!chest.opened&&Math.hypot(player.x-chest.x,player.y-chest.y)<31){chest.opened=true;openedChests++;player.shards+=2;xpGain(10);sfx('rune');addParticles(chest.x,chest.y,24,'#ffd27a');toast('ANCIENT CACHE OPENED · +2 shards · +10 XP')}}
+let tx=Math.floor(player.x/tile),ty=Math.floor(player.y/tile);for(let yy=-2;yy<=2;yy++)for(let xx=-2;xx<=2;xx++)if(tx+xx>=0&&ty+yy>=0&&tx+xx<worldW&&ty+yy<worldH)discovered.add((ty+yy)*worldW+tx+xx);
+$('questname').textContent=questStage===0?'FIRST TRACE':openedChests<3?'LOST TREASURES':'PURGE THE GLYPHWOOD';$('questdesc').textContent=questStage===0?'Find the glowing rune obelisk.':openedChests<3?'Discover and open 3 ancient caches.':'Defeat 8 corrupted creatures.';$('questprogress').textContent=questStage===0?'Explore the glyphwood · follow the green light':openedChests<3?openedChests+' / 3 caches opened':kills+' / 8 corrupted defeated';
+cam.x+=(player.x-W/2-cam.x)*Math.min(1,dt*5);cam.y+=(player.y-H/2-cam.y)*Math.min(1,dt*5);shake=Math.max(0,shake-dt*25);
+$('hptext').textContent=Math.ceil(player.hp);$('hpbar').style.width=(player.hp/player.max*100)+'%';$('shards').textContent=player.shards;$('lv').textContent=player.lv;$('xp').textContent=player.xp;$('need').textContent=player.lv*40;
+}
+function attack(){if(!running||player.atk>0)return;player.atk=.42;sfx('hit');let fx=player.x+player.dirX*30,fy=player.y+player.dirY*30;addParticles(fx,fy,16,'#ffe49b');for(let e of enemies){if(!e.alive)continue;let dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy),dot=(dx*player.dirX+dy*player.dirY)/(d||1);if(d<68&&dot>-.15){e.hp-=player.damage;e.hit=.2;addParticles(e.x,e.y,10,'#c9ff9b');floaters.push({x:e.x,y:e.y-12,life:.7,text:'-'+player.damage});if(e.hp<=0){e.alive=false;kills++;player.shards++;xpGain(12);sfx('kill');addParticles(e.x,e.y,22,'#a7ff8b');}}}}
+function dash(){if(!running||player.dash>0)return;player.dash=.2;player.inv=.38;sfx('dash');addParticles(player.x,player.y,20,'#a4eaff')}
+function draw(){ctx.clearRect(0,0,W,H);let sx=cam.x,sy=cam.y,ox=-((sx%tile)+tile)%tile,oy=-((sy%tile)+tile)%tile;let startX=Math.floor(sx/tile),startY=Math.floor(sy/tile);
+for(let yy=-1;yy<H/tile+2;yy++)for(let xx=-1;xx<W/tile+2;xx++){let tx=startX+xx,ty=startY+yy,t=tileAt((tx+.5)*tile,(ty+.5)*tile),x=ox+xx*tile,y=oy+yy*tile,h=hash(tx,ty);
+let bg=['#0a1712','#10231a','#17291d','#26301e','#10141a'][t];ctx.fillStyle=bg;ctx.fillRect(x,y,tile+1,tile+1);
+ctx.globalAlpha=.13;ctx.strokeStyle=t===4?'#8093a2':'#7cff9f';ctx.strokeRect(x+.5,y+.5,tile-1,tile-1);ctx.globalAlpha=1;
+let ch=glyphs[Math.floor(h*glyphs.length)];ctx.font=(t===3?15:12)+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=t===4?'#48505a':t===3?'#a1b77a':t===2?'#54785c':'#345b45';ctx.globalAlpha=.35+h*.32;ctx.fillText(ch,x+tile/2,y+tile/2);ctx.globalAlpha=1;
+if(t===2&&h>.83){ctx.fillStyle='#8baf70';ctx.font='16px monospace';ctx.fillText('♣',x+14,y+13)}
+if(t===3){ctx.fillStyle='#d3f66d';ctx.globalAlpha=.25;ctx.fillText('✧',x+14,y+14);ctx.globalAlpha=1}
+}
+let px=player.x-cam.x,py=player.y-cam.y;
+function glow(x,y,r,col,a){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col.replace('ALPHA',a));g.addColorStop(1,col.replace('ALPHA','0'));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+// treasure caches
+for(let chest of chests){let x=chest.x-cam.x,y=chest.y-cam.y;if(x<-25||y<-25||x>W+25||y>H+25)continue;glow(x,y,28,'rgba(255,205,105,ALPHA)',chest.opened?'.05':'.22');ctx.font='18px monospace';ctx.textAlign='center';ctx.fillStyle=chest.opened?'#806b45':'#ffd27a';ctx.fillText(chest.opened?'▱':'▣',x,y+5)}
+// glowing world objects
+let oxp=obelisk.x-cam.x,oyp=obelisk.y-cam.y;glow(oxp,oyp,95,'rgba(190,255,88,ALPHA)',obelisk.active?'.18':'.35');
+ctx.save();ctx.translate(oxp,oyp);ctx.rotate(elapsed*.25);ctx.strokeStyle='#dfff83';ctx.globalAlpha=.8;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(15,0);ctx.lineTo(0,17);ctx.lineTo(-15,0);ctx.closePath();ctx.stroke();ctx.rotate(-elapsed*.5);ctx.strokeStyle='#9dffc5';ctx.beginPath();ctx.arc(0,0,25,0,Math.PI*2);ctx.stroke();ctx.restore();ctx.fillStyle='#eaff9d';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText(obelisk.active?'AWAKENED':'RUNE NODE',oxp,oyp-32);
+for(let e of enemies){if(!e.alive)continue;let x=e.x-cam.x,y=e.y-cam.y;if(x<-30||y<-30||x>W+30||y>H+30)continue;glow(x,y,36,'rgba(255,94,84,ALPHA)','.24');ctx.save();ctx.translate(x,y);ctx.fillStyle='#5a9c64';ctx.font='bold 19px monospace';ctx.textAlign='center';ctx.fillText(e.hit>0?'※':'☠',0,5);ctx.fillStyle='#d3ffb1';ctx.font='8px monospace';ctx.fillText('▰'.repeat(Math.max(0,Math.ceil(e.hp/e.max*4))),0,-14);ctx.restore()}
+for(let p of particles){let x=p.x-cam.x,y=p.y-cam.y;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.col;ctx.font='14px monospace';ctx.fillText(p.ch,x,y)}ctx.globalAlpha=1;
+for(let f of floaters){ctx.globalAlpha=f.life/.7;ctx.fillStyle='#ffe59b';ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.fillText(f.text,f.x-cam.x,f.y-cam.y)}ctx.globalAlpha=1;
+glow(px,py,75,'rgba(128,255,174,ALPHA)','.18');ctx.save();ctx.translate(px,py);if(player.inv>0)ctx.globalAlpha=.55+.45*Math.sin(elapsed*35);ctx.fillStyle='#c9ffd8';ctx.shadowColor='#8affb4';ctx.shadowBlur=20;ctx.font='bold 24px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('♙',0,1);ctx.shadowBlur=0;ctx.fillStyle='#f1ffbd';ctx.font='9px monospace';ctx.fillText('◆',player.dirX*13,player.dirY*13);ctx.restore();
+if(player.atk>0){ctx.save();ctx.translate(px,py);ctx.rotate(Math.atan2(player.dirY,player.dirX));ctx.strokeStyle='#fff0a5';ctx.shadowColor='#ffe08a';ctx.shadowBlur=20;ctx.lineWidth=4;ctx.globalAlpha=player.atk/.42;ctx.beginPath();ctx.arc(0,0,43,-.9,.9);ctx.stroke();ctx.restore()}
+if(shake>0){/* subtle impact flash */ctx.fillStyle=`rgba(255,245,180,${shake*.008})`;ctx.fillRect(0,0,W,H)}
+// minimap with fog-of-war
+let mm=document.getElementById('minimap'),mc=mm.getContext('2d');mc.clearRect(0,0,132,132);mc.fillStyle='#06110c';mc.fillRect(0,0,132,132);let scale=132/worldW;for(let id of discovered){let xx=id%worldW,yy=Math.floor(id/worldW),tt=tiles[id];mc.fillStyle=['#234b32','#326344','#526d43','#9a8950','#242c34'][tt];mc.fillRect(xx*scale,yy*scale,scale+.3,scale+.3)}mc.fillStyle='#ffe08a';mc.fillRect(obelisk.x/tile*scale-1,obelisk.y/tile*scale-1,3,3);for(let ch of chests)if(!ch.opened){mc.fillStyle='#dcae62';mc.fillRect(ch.x/tile*scale,ch.y/tile*scale,2,2)}mc.fillStyle='#eaffef';mc.shadowColor='#9dffbd';mc.shadowBlur=6;mc.beginPath();mc.arc(player.x/tile*scale,player.y/tile*scale,2.8,0,Math.PI*2);mc.fill();mc.shadowBlur=0;
+// scanline shimmer
+ctx.globalAlpha=.035;ctx.fillStyle='#c8ffdf';for(let y=(elapsed*12)%5;y<H;y+=5)ctx.fillRect(0,y,W,1);ctx.globalAlpha=1;
+}
+function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;if(running)update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+$('start').onclick=()=>{audioInit();$('menu').style.display='none';running=true;toast('THE GLYPHWOOD STIRS…');};
+$('attack').onclick=attack;$('dash').onclick=dash;
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♫ SOUND ON':'♫ SOUND OFF';if(sound)audioInit()};
+$('joy').addEventListener('pointerdown',e=>{joy.on=true;joy.id=e.pointerId;$('joy').setPointerCapture(e.pointerId);moveJoy(e)});
+$('joy').addEventListener('pointermove',e=>{if(joy.on&&e.pointerId===joy.id)moveJoy(e)});
+function moveJoy(e){let r=$('joy').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy),lim=37;if(d>lim){dx=dx/d*lim;dy=dy/d*lim}joy.x=dx/lim;joy.y=dy/lim;$('nub').style.transform=`translate(${dx}px,${dy}px)`}
+function endJoy(e){if(e.pointerId!==joy.id)return;joy.on=false;joy.x=joy.y=0;$('nub').style.transform='translate(0,0)'}$('joy').addEventListener('pointerup',endJoy);$('joy').addEventListener('pointercancel',endJoy);
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){e.preventDefault();attack()}if(e.key==='Shift')dash()});addEventListener('keyup',e=>keys[e.key]=false);
+document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{let u=b.dataset.up;if(u==='edge')player.damage*=1.25;if(u==='heart')player.hp=Math.min(player.max,player.hp+35);if(u==='step')player.speed*=1.18;$('levelup').style.display='none';toast('UPGRADE BOUND TO YOUR SIGIL');});
+})();
+</script></body></html>
