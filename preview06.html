@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101711">
-<title>GLYPHBOUND — Living Glyph World 0.6.1</title>
+<title>GLYPHBOUND — Hero Glyph Forge 0.6.3</title>
 <style>
 :root{color-scheme:dark;--gold:#d8c18b;--mint:#c5d5a8}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101711;color:#eee9d8;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
@@ -36,11 +36,11 @@ h1{font-size:clamp(34px,10vw,54px);line-height:.94;letter-spacing:3px;margin:13p
 </style>
 </head>
 <body>
-<div id="hud"><div id="brand" class="panel">GLYPHBOUND <small>LIVING GLYPH WORLD · HERO GLYPH FORGE · 0.6.2</small></div><div id="stats" class="panel">VITALITY <span id="hp">100</span><div class="bar"><i id="hpbar"></i></div><div style="margin-top:5px">SHARDS <span id="shards">0</span> · CORRUPTED <span id="kills">0</span></div></div></div>
+<div id="hud"><div id="brand" class="panel">GLYPHBOUND <small>LIVING GLYPH WORLD · TRUE GLYPH WARRIOR · 0.6.3</small></div><div id="stats" class="panel">VITALITY <span id="hp">100</span><div class="bar"><i id="hpbar"></i></div><div style="margin-top:5px">SHARDS <span id="shards">0</span> · CORRUPTED <span id="kills">0</span></div></div></div>
 <div id="objective" class="panel"><b>THE SUNKEN GLADE</b><br>Explore the forest · Find the shrine</div><div id="weather" class="panel">GLYPH WEATHER <span id="weatherName">· MIST &amp; WIND</span></div>
 <div id="controls"><div id="stick"><div id="knob"></div></div><div id="buttons"><button id="dash">PHASE<br>DASH</button><button id="strike">RUNE<br>STRIKE</button></div></div>
 <div id="hint">DRAG TO MOVE · TAP RUNE STRIKE TO ATTACK</div><div id="toast" class="panel"></div>
-<div id="menu"><div id="card" class="panel"><div id="eyebrow">A NEW DIMENSION AWAKENS</div><h1>GLYPH<br>BOUND</h1><div style="color:#d9bd83;font-size:10px;letter-spacing:3px">THE VERDANT CIPHER</div><p>Enter a dimensional ASCII fantasy world. Glyphs form the forest, armor, stone and creatures. Explore, fight the corrupted and awaken the ancient shrine.</p><button id="enter">ENTER THE GLYPHWOOD</button><p style="font-size:9px;color:#819b88">GLYPH-FORGED HERO · 3D LIGHTING · NO MATRIX RAIN · MAIN BETA 0.5 UNCHANGED</p></div></div>
+<div id="menu"><div id="card" class="panel"><div id="eyebrow">A NEW DIMENSION AWAKENS</div><h1>GLYPH<br>BOUND</h1><div style="color:#d9bd83;font-size:10px;letter-spacing:3px">THE VERDANT CIPHER</div><p>Enter a dimensional ASCII fantasy world. Glyphs form the forest, armor, stone and creatures. Explore, fight the corrupted and awaken the ancient shrine.</p><button id="enter">ENTER THE GLYPHWOOD</button><p style="font-size:9px;color:#819b88">GLYPH-BUILT WARRIOR SILHOUETTE · 3D LIGHTING · NO MATRIX RAIN · MAIN BETA 0.5 UNCHANGED</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 (()=>{
@@ -108,6 +108,69 @@ chestGlyphs.forEach((ch,i)=>{const col=i%4,row=Math.floor(i/4);heroGlyph(ch,(i%3
 for(let i=0;i<7;i++){heroGlyph(['·','+','*','◇','#','%','·'][i],i%2?'#c5d9a9':'#d9c18a',-.31+i*.105,.96,.205,.115)}
 const swordGlyph=heroGlyph('✧','#d9edb1',.5,1.21,.27,.18);
 const glyphOrbit=[];for(let i=0;i<9;i++){const s=heroGlyph(['@','%','+','◇','*','╳','&','·','⌘'][i],i%2?'#d8c18b':'#c6dfb1',Math.cos(i/9*Math.PI*2)*.58,1.05+Math.sin(i/9*Math.PI*2)*.52,Math.sin(i/9*Math.PI*2)*.4,.105);glyphOrbit.push(s)}
+
+/* 0.6.3 — THE WARRIOR IS BUILT FROM GLYPHS.
+   These character fields are the hero's visible silhouette, not a rain overlay. */
+function glyphField(lines, ox, oy, step, z, palette, size=0.115) {
+  const made=[];
+  const max=Math.max(...lines.map(line=>line.length));
+  lines.forEach((line,row)=>{
+    [...line].forEach((ch,col)=>{
+      if(ch===' ') return;
+      const color=palette[(row*7+col*3)%palette.length];
+      const s=heroGlyph(ch,color,ox+(col-(max-1)/2)*step,oy-row*step,z,size);
+      made.push(s);
+    });
+  });
+  return made;
+}
+const glyphGold=['#e5cc91','#d6b977','#c7d9a9'];
+const glyphSilver=['#d0d7c2','#a9bba8','#849b91'];
+const glyphShade=['#82927e','#647767','#c5cdb0'];
+// Helm and face: a distinct crowned/hooded ASCII head silhouette.
+const headGlyphs=glyphField([
+  '  /###\\  ',
+  ' /#%@%#\\ ',
+  '|##+*+##|',
+  '|#@###@#|',
+  ' \\#####/ ',
+  '  |###|  '
+],0,1.96,.082,.34,glyphGold,.105);
+// Broad armored torso, shoulder line, chest crest and segmented waist.
+const torsoGlyphs=glyphField([
+  '##       ##',
+  '###     ###',
+  ' ##%###%## ',
+  '  #@#*#@#  ',
+  '  ##+@+##  ',
+  '  ##%%%##  ',
+  '   #===#   ',
+  '   ##%##   '
+],0,1.32,.082,.43,glyphSilver,.112);
+// Arms angle away from the chest; gauntlets are marked with gold runes.
+const armLeft=glyphField(['##','###',' ##','  #',' ##'],-.57,1.42,.085,.29,glyphShade,.112);
+const armRight=glyphField(['##','###',' ##','  #',' ##'],.57,1.42,.085,.29,glyphShade,.112);
+glyphField(['+','@','+'], -.57,.98,.085,.34,glyphGold,.12);
+glyphField(['+','@','+'], .57,.98,.085,.34,glyphGold,.12);
+// Split greaves and boots create a readable two-legged stance.
+const legLeft=glyphField([' ##',' ###','  ##','  ##',' ###'],-.19,.72,.082,.31,glyphSilver,.11);
+const legRight=glyphField(['## ','### ','##  ','##  ','### '],.19,.72,.082,.31,glyphSilver,.11);
+glyphField(['###','###'],-.19,.30,.082,.36,glyphGold,.105);
+glyphField(['###','###'],.19,.30,.082,.36,glyphGold,.105);
+// A narrow side layer gives the glyph silhouette thickness as the hero turns.
+const sideGlyphs=[];
+for(let side of [-1,1]){
+  for(let row=0;row<9;row++){
+    for(let col=0;col<2;col++){
+      const chars=['#','%','+','@','/','\\'];
+      const s=heroGlyph(chars[(row*3+col*5+(side>0?1:0))%chars.length],
+        row%3===0?'#cdb77e':'#8fa18c',
+        side*.43+col*.045,1.72-row*.15,side*.11,.09);
+      sideGlyphs.push(s);
+    }
+  }
+}
+
 
 function makeEnemy(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(new THREE.SphereGeometry(.43,10,8),enemyMat,g,0,.85,0,1,1.25,.9);mesh(new THREE.SphereGeometry(.27,10,8),dark,g,0,1.45,.05,1.15,.9,1);for(const s of [-1,1]){const horn=mesh(new THREE.ConeGeometry(.12,.55,6),stoneLight,g,s*.24,1.78,0);horn.rotation.z=s*.42;mesh(new THREE.SphereGeometry(.055,8,8),glowMat,g,s*.12,1.48,.28)}for(const s of [-1,1])mesh(new THREE.CylinderGeometry(.1,.13,.48,7),enemyMat,g,s*.22,.35,0);g.userData={hp:3,phase:Math.random()*6,alive:true,hit:0};return g}
 const enemies=[];for(let i=0;i<7;i++){let a=i/7*Math.PI*2,r=6+Math.random()*5;enemies.push(makeEnemy(Math.cos(a)*r,Math.sin(a)*r))}
