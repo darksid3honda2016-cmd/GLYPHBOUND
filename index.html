@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#050a0b"><title>GLYPHBOUND — The Verdant Cipher | Beta 0.2</title>
+<meta name="theme-color" content="#050a0b"><title>GLYPHBOUND — The Verdant Cipher | Beta 0.3</title>
 <style>
 :root{--mint:#9dffbd;--lime:#d6ff62;--gold:#ffd27a;--panel:rgba(4,13,14,.82)}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030809;color:#eaffef;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;touch-action:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#030809;color:#eaffef;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;touch-action:none}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block;background:#06100e}
 #vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.58) 100%)}
 #top{position:fixed;top:env(safe-area-inset-top,8px);left:0;right:0;padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px}
@@ -38,13 +38,13 @@ h1{font-size:clamp(27px,8vw,42px);line-height:1;margin:8px 0;color:#caff9a;lette
 </style></head>
 <body>
 <canvas id="game"></canvas><div id="vignette"></div>
-<div id="top"><div class="panel"><div id="brand">GLYPHBOUND // 02</div><div id="subtitle">THE VERDANT CIPHER</div></div><div id="stats" class="panel"><div>VITALITY <span id="hptext">100</span></div><div class="bar"><div id="hpbar" class="fill"></div></div><div>SHARDS <span id="shards">0</span> · LV <span id="lv">1</span></div><div>XP <span id="xp">0</span>/<span id="need">40</span></div></div></div>
+<div id="top"><div class="panel"><div id="brand">GLYPHBOUND // 03</div><div id="subtitle">THE VERDANT CIPHER</div></div><div id="stats" class="panel"><div>VITALITY <span id="hptext">100</span></div><div class="bar"><div id="hpbar" class="fill"></div></div><div>SHARDS <span id="shards">0</span> · LV <span id="lv">1</span></div><div>XP <span id="xp">0</span>/<span id="need">40</span></div></div></div>
 <div id="quest" class="panel"><b id="questname">FIRST TRACE</b><br><span id="questdesc">Find the glowing rune obelisk.</span><br><span id="questprogress" style="color:#8ea999">Explore · collect shards · defeat corrupted</span></div>
 <button id="sound">♫ SOUND ON</button>
 <canvas id="minimap" width="132" height="132" style="position:fixed;right:12px;top:118px;width:104px;height:104px;border:1px solid #aaffbd66;border-radius:9px;background:#04100dcc;box-shadow:0 0 18px #65ff8a22;pointer-events:none"></canvas>
 <div id="bottom"><div id="joy"><div id="nub"></div></div><div class="actions"><button class="action" id="dash">PHASE<br>DASH</button><button class="action" id="attack">ARC<br>STRIKE</button></div></div>
 <div id="toast"></div>
-<div id="menu"><div id="menuCard"><div style="font-size:10px;letter-spacing:4px;color:#9dffbd">A LIVING GLYPH WORLD</div><h1>GLYPH<br>BOUND</h1><div style="font-size:10px;color:#ffe29a;letter-spacing:2px">THE VERDANT CIPHER</div><p>A forgotten forest has begun speaking in symbols. The old runes are waking. Follow their light, break the corruption, and discover what waits beneath the roots.</p><p class="small">MOBILE ACTION ADVENTURE · PROCEDURAL ASCII WORLD<br>Touch controls · sound effects · persistent progress</p><button id="start">ENTER THE GLYPHWOOD</button><p class="small">BETA 0.2 · FOG OF WAR · TREASURE CACHES · MINI-MAP</p></div></div>
+<div id="menu"><div id="menuCard"><div style="font-size:10px;letter-spacing:4px;color:#9dffbd">A LIVING GLYPH WORLD</div><h1>GLYPH<br>BOUND</h1><div style="font-size:10px;color:#ffe29a;letter-spacing:2px">THE VERDANT CIPHER</div><p>A forgotten forest has begun speaking in symbols. The old runes are waking. Follow their light, break the corruption, and discover what waits beneath the roots.</p><p class="small">MOBILE ACTION ADVENTURE · PROCEDURAL ASCII WORLD<br>Touch controls · sound effects · persistent progress</p><button id="start">ENTER THE GLYPHWOOD</button><p class="small">BETA 0.3 · SAFER WORLD START · TREASURE CACHES · MINI-MAP</p></div></div>
 <div id="levelup"><div id="levelCard"><h2>RUNE RESONANCE</h2><p style="font-size:10px;color:#b9cdbd">Choose an upgrade</p><button class="choice" data-up="edge">✦ SHARPENED SIGIL — +25% strike damage</button><button class="choice" data-up="heart">✦ HEARTROOT — restore 35 vitality</button><button class="choice" data-up="step">✦ WINDSTEP — faster movement</button></div></div>
 <script>
 (()=>{
@@ -55,7 +55,6 @@ const tile=28,worldW=90,worldH=90,tiles=[],enemies=[],particles=[],floaters=[];
 let player={x:worldW*tile/2,y:worldH*tile/2,r:9,hp:100,max:100,damage:24,speed:145,dirX:0,dirY:-1,atk:0,dash:0,inv:0,xp:0,lv:1,shards:0};
 let obelisk={x:worldW*tile/2+tile*8,y:worldH*tile/2-tile*7,active:false};
 let chests=[], discovered=new Set(), kills=0, openedChests=0, questStage=0;
-for(let i=0;i<12;i++){let x,y,tries=0;do{x=(8+Math.random()*(worldW-16))*tile;y=(8+Math.random()*(worldH-16))*tile;tries++}while((solid(x,y)||Math.hypot(x-player.x,y-player.y)<tile*7)&&tries<100);if(tries<100)chests.push({x,y,opened:false});}
 let joy={x:0,y:0,on:false,id:null},keys={};let sound=true,audio=null,shake=0,elapsed=0;
 const glyphs=['░','▒','▓','╱','╲','╳','┼','╬','╪','╫','╭','╮','╰','╯','┤','├','┬','┴','⌁','⌘','∆','◈','◇','◆','✧','✦','♧','♤','♠','†','‡','⌖','⌬','∴','∵','⋇','⋈','⟡','⟁','ᚱ','ᚷ','ᛟ'];
 function hash(x,y){let n=Math.sin(x*127.1+y*311.7+worldSeed)*43758.5453;return n-Math.floor(n)}
@@ -63,6 +62,13 @@ function terrain(x,y){let h=hash(x,y),ridge=Math.sin(x*.12)+Math.cos(y*.11);if(h
 for(let y=0;y<worldH;y++)for(let x=0;x<worldW;x++)tiles.push(terrain(x,y));
 function tileAt(x,y){let tx=Math.floor(x/tile),ty=Math.floor(y/tile);if(tx<0||ty<0||tx>=worldW||ty>=worldH)return 4;return tiles[ty*worldW+tx]}
 function solid(x,y){return tileAt(x,y)===4}
+// Clear a small safe starting pocket and a walkable route to the first objective.
+function clearTileArea(cx,cy,r){let tx=Math.floor(cx/tile),ty=Math.floor(cy/tile);for(let yy=-r;yy<=r;yy++)for(let xx=-r;xx<=r;xx++){if(xx*xx+yy*yy<=r*r){let x=tx+xx,y=ty+yy;if(x>=0&&y>=0&&x<worldW&&y<worldH)tiles[y*worldW+x]=1;}}}
+clearTileArea(player.x,player.y,3);
+clearTileArea(obelisk.x,obelisk.y,3);
+for(let i=0;i<=18;i++){let x=player.x+(obelisk.x-player.x)*i/18,y=player.y+(obelisk.y-player.y)*i/18;clearTileArea(x,y,1);}
+// Place caches only after terrain exists, so wall collision is checked correctly.
+for(let i=0;i<12;i++){let x,y,tries=0;do{x=(8+Math.random()*(worldW-16))*tile;y=(8+Math.random()*(worldH-16))*tile;tries++;}while((solid(x,y)||Math.hypot(x-player.x,y-player.y)<tile*7)&&tries<160);if(tries<160)chests.push({x,y,opened:false});}
 function audioInit(){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
 function tone(freq,dur,type='sine',vol=.035,slide=0){if(!sound)return;audioInit();if(!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),audio.currentTime+dur);g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
 function sfx(name){if(name==='hit'){tone(190,.12,'sawtooth',.045,-100);tone(510,.09,'triangle',.025,100)}if(name==='hurt')tone(110,.24,'square',.05,-45);if(name==='dash'){tone(330,.18,'sine',.04,500)}if(name==='kill'){tone(440,.16,'triangle',.04,350);setTimeout(()=>tone(720,.2,'sine',.03,180),65)}if(name==='rune'){tone(390,.3,'sine',.04,280);setTimeout(()=>tone(590,.45,'sine',.035,400),120)}}
@@ -116,7 +122,7 @@ let mm=document.getElementById('minimap'),mc=mm.getContext('2d');mc.clearRect(0,
 ctx.globalAlpha=.035;ctx.fillStyle='#c8ffdf';for(let y=(elapsed*12)%5;y<H;y+=5)ctx.fillRect(0,y,W,1);ctx.globalAlpha=1;
 }
 function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;if(running)update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
-$('start').onclick=()=>{audioInit();$('menu').style.display='none';running=true;toast('THE GLYPHWOOD STIRS…');};
+$('start').onclick=()=>{try{audioInit();$('menu').style.display='none';running=true;toast('THE GLYPHWOOD STIRS…');}catch(err){console.error(err);toast('The game could not start. Reload this page and try again.');}};
 $('attack').onclick=attack;$('dash').onclick=dash;
 $('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♫ SOUND ON':'♫ SOUND OFF';if(sound)audioInit()};
 $('joy').addEventListener('pointerdown',e=>{joy.on=true;joy.id=e.pointerId;$('joy').setPointerCapture(e.pointerId);moveJoy(e)});
