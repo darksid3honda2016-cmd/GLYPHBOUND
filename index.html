@@ -58,21 +58,23 @@ let obelisk={x:worldW*tile/2+tile*8,y:worldH*tile/2-tile*7,active:false};
 let chests=[], discovered=new Set(), kills=0, openedChests=0, questStage=0;
 let joy={x:0,y:0,on:false,id:null},keys={};let sound=true,audio=null,shake=0,elapsed=0;
 const glyphs=['░','▒','▓','╱','╲','╳','┼','╬','╪','╫','╭','╮','╰','╯','┤','├','┬','┴','⌁','⌘','∆','◈','◇','◆','✧','✦','♧','♤','♠','†','‡','⌖','⌬','∴','∵','⋇','⋈','⟡','⟁','ᚱ','ᚷ','ᛟ'];
-let matrixStreams=[];
+let matrixStreams=[],matrixBursts=[];
 function drawMatrix(){
  const count=Math.ceil(W/30)+2;
  while(matrixStreams.length<count)matrixStreams.push({x:matrixStreams.length*30+8,y:Math.random()*H,speed:24+Math.random()*54,len:4+Math.floor(Math.random()*8),seed:Math.random()*glyphs.length});
  if(matrixStreams.length>count)matrixStreams.length=count;
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='13px monospace';
  for(let i=0;i<matrixStreams.length;i++){
-  const st=matrixStreams[i];
-  st.y+=st.speed*(1/60);
+  const st=matrixStreams[i];st.y+=st.speed*(1/60);
   if(st.y-st.len*17>H+20){st.y=-Math.random()*H*.35;st.speed=24+Math.random()*54;st.len=4+Math.floor(Math.random()*8);st.seed=Math.random()*glyphs.length}
   for(let j=0;j<st.len;j++){
    const yy=st.y-j*17;if(yy<-18||yy>H+18)continue;
    const idx=(Math.floor(st.seed+j*3+elapsed*1.7)+glyphs.length*10)%glyphs.length;
-   ctx.globalAlpha=(j===0?.25:.075+(1-j/st.len)*.11);
-   ctx.fillStyle=j===0?'#caffd8':'#39d978';
+   let glow=0;
+   for(const e of enemies){if(!e.alive)continue;const ex=e.x-cam.x,ey=e.y-cam.y,dx=Math.abs(st.x-ex),dy=Math.abs(yy-ey);if(dx<76&&dy<145)glow=Math.max(glow,(1-dx/76)*(1-dy/145)*.9);}
+   for(const b of matrixBursts){const bx=b.x-cam.x,by=b.y-cam.y,d=Math.hypot(st.x-bx,yy-by),v=Math.max(0,1-d/150)*(b.life/b.max);glow=Math.max(glow,v);}
+   ctx.globalAlpha=Math.min(.95,(j===0?.25:.075+(1-j/st.len)*.11)+glow*.58);
+   ctx.fillStyle=glow>.22?'#caffd8':j===0?'#caffd8':'#39d978';
    ctx.fillText(glyphs[idx],st.x,yy);
   }
  }
@@ -106,7 +108,7 @@ $('dash').disabled=player.dashCd>0;$('dash').innerHTML=player.dashCd>0?'DASH<br>
 if(player.inv>0&&Math.random()<.6)addParticles(player.x,player.y,1,'#b6f9ff');
 for(let e of enemies){if(!e.alive)continue;e.phase+=dt;e.stun=Math.max(0,(e.stun||0)-dt);let dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy);if(e.stun<=0&&d<230&&d>20){let vx=dx/d,vy=dy/d,sp=35;e.x+=vx*sp*dt+Math.sin(e.phase*2)*12*dt;e.y+=vy*sp*dt+Math.cos(e.phase*2)*12*dt}if(d<player.r+e.r+3&&player.inv<=0){player.hp-=12;player.inv=.85;shake=7;sfx('hurt');addParticles(player.x,player.y,10,'#ff6d72');if(player.hp<=0){player.hp=player.max;player.x=worldW*tile/2;player.y=worldH*tile/2;toast('The forest returns you to the starting sigil.');}}
 e.hit=Math.max(0,e.hit-dt)}
-for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
+for(let b of matrixBursts)b.life-=dt;for(let i=matrixBursts.length-1;i>=0;i--)if(matrixBursts[i].life<=0)matrixBursts.splice(i,1);for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
 for(let f of floaters){f.y-=25*dt;f.life-=dt}for(let i=floaters.length-1;i>=0;i--)if(floaters[i].life<=0)floaters.splice(i,1);
 if(Math.hypot(player.x-obelisk.x,player.y-obelisk.y)<42&&!obelisk.active){obelisk.active=true;player.shards+=3;xpGain(25);sfx('rune');addParticles(obelisk.x,obelisk.y,55,'#d5ff7a');toast('RUNE AWAKENED · +3 shards · +25 XP<br>The glyphwood has noticed you.');questStage=1}
 for(let chest of chests){if(!chest.opened&&Math.hypot(player.x-chest.x,player.y-chest.y)<31){chest.opened=true;openedChests++;player.shards+=2;xpGain(10);sfx('rune');addParticles(chest.x,chest.y,24,'#ffd27a');toast('ANCIENT CACHE OPENED · +2 shards · +10 XP')}}
@@ -122,7 +124,7 @@ comboTimer=.82;attackSerial++;
 const multipliers=[1,1.25,1.6],names=['ARC STRIKE','CROSSCUT','VERDANT FINISH'];
 const damage=Math.round(player.damage*multipliers[comboStep]);
 player.atk=.30;sfx('hit');
-let fx=player.x+player.dirX*34,fy=player.y+player.dirY*34;
+let fx=player.x+player.dirX*34,fy=player.y+player.dirY*34;matrixBursts.push({x:fx,y:fy,life:.48,max:.48});
 addParticles(fx,fy,comboStep===2?28:18,comboStep===2?'#d7ff79':'#ffe49b');
 const range=comboStep===2?92:76,cosLimit=comboStep===2?.12:.28;
 let hits=0;
@@ -130,7 +132,7 @@ for(let e of enemies){
  if(!e.alive)continue;
  let dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy),dot=(dx*player.dirX+dy*player.dirY)/(d||1);
  if(d<=range+e.r&&dot>cosLimit){
-  e.hp-=damage;e.hit=.24;e.stun=comboStep===2?.38:.20;e.lastHit=attackSerial;hits++;
+  e.hp-=damage;e.hit=.24;e.stun=comboStep===2?.38:.20;e.lastHit=attackSerial;matrixBursts.push({x:e.x,y:e.y,life:.58,max:.58});hits++;
   addParticles(e.x,e.y,comboStep===2?20:12,comboStep===2?'#e4ff8a':'#c9ff9b');
   floaters.push({x:e.x,y:e.y-12,life:.85,text:'-'+damage});
   if(e.hp<=0){e.alive=false;kills++;player.shards++;xpGain(12);sfx('kill');addParticles(e.x,e.y,26,'#a7ff8b');}
@@ -139,7 +141,7 @@ for(let e of enemies){
 if(comboStep===2){shake=Math.max(shake,5);tone(260,.18,'triangle',.045,420);}
 toast(hits?names[comboStep]+' · '+hits+' HIT'+(hits===1?'':'S'):' '+names[comboStep]+' · MISS');
 }
-function dash(){if(!running||player.dash>0||player.dashCd>0)return;player.dash=.24;player.dashCd=2.1;player.inv=.48;sfx('dash');addParticles(player.x,player.y,24,'#a4eaff');floaters.push({x:player.x,y:player.y-20,life:.55,text:'PHASE'})}
+function dash(){if(!running||player.dash>0||player.dashCd>0)return;player.dash=.24;player.dashCd=2.1;player.inv=.48;matrixBursts.push({x:player.x,y:player.y,life:.42,max:.42});sfx('dash');addParticles(player.x,player.y,24,'#a4eaff');floaters.push({x:player.x,y:player.y-20,life:.55,text:'PHASE'})}
 function draw(){ctx.clearRect(0,0,W,H);let sx=cam.x,sy=cam.y,ox=-((sx%tile)+tile)%tile,oy=-((sy%tile)+tile)%tile;let startX=Math.floor(sx/tile),startY=Math.floor(sy/tile);
 for(let yy=-1;yy<H/tile+2;yy++)for(let xx=-1;xx<W/tile+2;xx++){let tx=startX+xx,ty=startY+yy,t=tileAt((tx+.5)*tile,(ty+.5)*tile),x=ox+xx*tile,y=oy+yy*tile,h=hash(tx,ty);
 let bg=['#0a1712','#10231a','#17291d','#26301e','#10141a'][t];ctx.fillStyle=bg;ctx.fillRect(x,y,tile+1,tile+1);
