@@ -36,11 +36,11 @@ h1{font-size:clamp(34px,10vw,54px);line-height:.94;letter-spacing:3px;margin:13p
 </style>
 </head>
 <body>
-<div id="hud"><div id="brand" class="panel">GLYPHBOUND <small>LIVING GLYPH WORLD · VISUAL PASS 0.6.1</small></div><div id="stats" class="panel">VITALITY <span id="hp">100</span><div class="bar"><i id="hpbar"></i></div><div style="margin-top:5px">SHARDS <span id="shards">0</span> · CORRUPTED <span id="kills">0</span></div></div></div>
+<div id="hud"><div id="brand" class="panel">GLYPHBOUND <small>LIVING GLYPH WORLD · HERO GLYPH FORGE · 0.6.2</small></div><div id="stats" class="panel">VITALITY <span id="hp">100</span><div class="bar"><i id="hpbar"></i></div><div style="margin-top:5px">SHARDS <span id="shards">0</span> · CORRUPTED <span id="kills">0</span></div></div></div>
 <div id="objective" class="panel"><b>THE SUNKEN GLADE</b><br>Explore the forest · Find the shrine</div><div id="weather" class="panel">GLYPH WEATHER <span id="weatherName">· MIST &amp; WIND</span></div>
 <div id="controls"><div id="stick"><div id="knob"></div></div><div id="buttons"><button id="dash">PHASE<br>DASH</button><button id="strike">RUNE<br>STRIKE</button></div></div>
 <div id="hint">DRAG TO MOVE · TAP RUNE STRIKE TO ATTACK</div><div id="toast" class="panel"></div>
-<div id="menu"><div id="card" class="panel"><div id="eyebrow">A NEW DIMENSION AWAKENS</div><h1>GLYPH<br>BOUND</h1><div style="color:#d9bd83;font-size:10px;letter-spacing:3px">THE VERDANT CIPHER</div><p>Enter a dimensional ASCII fantasy world. Glyphs form the forest, armor, stone and creatures. Explore, fight the corrupted and awaken the ancient shrine.</p><button id="enter">ENTER THE GLYPHWOOD</button><p style="font-size:9px;color:#819b88">ASCII MATERIALS + 3D LIGHTING · NO MATRIX RAIN · MAIN BETA 0.5 UNCHANGED</p></div></div>
+<div id="menu"><div id="card" class="panel"><div id="eyebrow">A NEW DIMENSION AWAKENS</div><h1>GLYPH<br>BOUND</h1><div style="color:#d9bd83;font-size:10px;letter-spacing:3px">THE VERDANT CIPHER</div><p>Enter a dimensional ASCII fantasy world. Glyphs form the forest, armor, stone and creatures. Explore, fight the corrupted and awaken the ancient shrine.</p><button id="enter">ENTER THE GLYPHWOOD</button><p style="font-size:9px;color:#819b88">GLYPH-FORGED HERO · 3D LIGHTING · NO MATRIX RAIN · MAIN BETA 0.5 UNCHANGED</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 (()=>{
@@ -89,7 +89,26 @@ mesh(new THREE.BoxGeometry(.1,.55,.32),gold,hero,0,1.12,.23);
 mesh(new THREE.BoxGeometry(.38,.2,.36),cloth,hero,0,.55,0);
 for(const side of [-1,1]){mesh(new THREE.SphereGeometry(.16,8,8),gold,hero,side*.29,1.35,0,1,1.35,1);mesh(new THREE.CylinderGeometry(.095,.12,.62,7),armor,hero,side*.18,.47,0);mesh(new THREE.SphereGeometry(.13,8,8),dark,hero,side*.18,.14,.02)}
 const sword=new THREE.Group();hero.add(sword);mesh(new THREE.BoxGeometry(.09,.75,.12),stoneLight,sword,0,.08,.0);mesh(new THREE.BoxGeometry(.36,.07,.16),gold,sword,0,-.25,0);mesh(new THREE.CylinderGeometry(.045,.05,.3,7),bark,sword,0,-.43,0);sword.position.set(.48,1.05,.15);sword.rotation.z=-.35;
+
 const heroAura=new THREE.PointLight(0xb6d985,1.1,4);heroAura.position.y=1.5;hero.add(heroAura);
+// HERO MILESTONE: readable glyph-built armor, silhouette accents and animated rune details.
+const mantle=mesh(new THREE.ConeGeometry(.72,1.35,5),cloth,hero,0,.93,-.32,.92,1,.45);mantle.rotation.x=-.12;mantle.rotation.z=Math.PI;
+for(const side of [-1,1]){
+ const pauldron=mesh(new THREE.IcosahedronGeometry(.28,1),gold,hero,side*.38,1.39,0,1.15,.72,1);
+ pauldron.rotation.z=side*.18;
+ const vambrace=mesh(new THREE.BoxGeometry(.19,.32,.2),dark,hero,side*.22,.72,.11);
+ const runeBand=mesh(new THREE.BoxGeometry(.205,.055,.215),gold,hero,side*.22,.79,.12);
+}
+function heroGlyph(char,color,x,y,z,size=.19){
+ const s=glyphSprite(char,color,.98);s.scale.set(size,size,1);s.position.set(x,y,z);hero.add(s);s.userData.heroGlyph=true;return s;
+}
+const chestGlyphs=['@','╬','%','✦','+','#','◇','&','*','⌘','╳','@'];
+chestGlyphs.forEach((ch,i)=>{const col=i%4,row=Math.floor(i/4);heroGlyph(ch,(i%3===0?'#f0d99d':(i%3===1?'#d1e3b2':'#a8c8aa')),-.24+col*.16,1.48-row*.16,.405,.15)});
+['⌃','╱','╲','✧','◈'].forEach((ch,i)=>heroGlyph(ch,'#e5d19b',-.22+i*.11,2.02,.12,.14));
+for(let i=0;i<7;i++){heroGlyph(['·','+','*','◇','#','%','·'][i],i%2?'#c5d9a9':'#d9c18a',-.31+i*.105,.96,.205,.115)}
+const swordGlyph=heroGlyph('✧','#d9edb1',.5,1.21,.27,.18);
+const glyphOrbit=[];for(let i=0;i<9;i++){const s=heroGlyph(['@','%','+','◇','*','╳','&','·','⌘'][i],i%2?'#d8c18b':'#c6dfb1',Math.cos(i/9*Math.PI*2)*.58,1.05+Math.sin(i/9*Math.PI*2)*.52,Math.sin(i/9*Math.PI*2)*.4,.105);glyphOrbit.push(s)}
+
 function makeEnemy(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(new THREE.SphereGeometry(.43,10,8),enemyMat,g,0,.85,0,1,1.25,.9);mesh(new THREE.SphereGeometry(.27,10,8),dark,g,0,1.45,.05,1.15,.9,1);for(const s of [-1,1]){const horn=mesh(new THREE.ConeGeometry(.12,.55,6),stoneLight,g,s*.24,1.78,0);horn.rotation.z=s*.42;mesh(new THREE.SphereGeometry(.055,8,8),glowMat,g,s*.12,1.48,.28)}for(const s of [-1,1])mesh(new THREE.CylinderGeometry(.1,.13,.48,7),enemyMat,g,s*.22,.35,0);g.userData={hp:3,phase:Math.random()*6,alive:true,hit:0};return g}
 const enemies=[];for(let i=0;i<7;i++){let a=i/7*Math.PI*2,r=6+Math.random()*5;enemies.push(makeEnemy(Math.cos(a)*r,Math.sin(a)*r))}
 const weatherGlyphs=[];
@@ -117,7 +136,7 @@ const stick=$('stick'),knob=$('knob');let pointer=null;
 function stickMove(e){const r=stick.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y),lim=35;if(d>lim){x=x/d*lim;y=y/d*lim}moveX=x/lim;moveZ=y/lim;knob.style.transform='translate('+x+'px,'+y+'px)'}
 stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);stickMove(e)});stick.addEventListener('pointermove',e=>{if(pointer===e.pointerId)stickMove(e)});function endStick(e){if(pointer!==e.pointerId)return;pointer=null;moveX=moveZ=0;knob.style.transform='translate(0,0)'}stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '){e.preventDefault();attack()}if(e.key==='Shift')dash()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;if(started){for(const g of weatherGlyphs){g.position.x+=Math.sin(elapsed*.55+g.userData.phase)*dt*g.userData.drift;g.position.z+=Math.cos(elapsed*.42+g.userData.phase)*dt*g.userData.drift*.45;g.position.y=g.userData.baseY+Math.sin(elapsed*.8+g.userData.phase)*.22;g.material.rotation=Math.sin(elapsed*.4+g.userData.phase)*.15;}let x=moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),z=moveZ+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(x,z);if(len>1){x/=len;z/=len}const speed=dashT>0?11:4.1;hero.position.x=THREE.MathUtils.clamp(hero.position.x+x*speed*dt,-17,17);hero.position.z=THREE.MathUtils.clamp(hero.position.z+z*speed*dt,-17,17);if(len>.08){hero.rotation.y=Math.atan2(x,z);hero.position.y=Math.sin(elapsed*12)*.035}else hero.position.y=Math.sin(elapsed*2.2)*.018;
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;if(started){for(const g of weatherGlyphs){g.position.x+=Math.sin(elapsed*.55+g.userData.phase)*dt*g.userData.drift;g.position.z+=Math.cos(elapsed*.42+g.userData.phase)*dt*g.userData.drift*.45;g.position.y=g.userData.baseY+Math.sin(elapsed*.8+g.userData.phase)*.22;g.material.rotation=Math.sin(elapsed*.4+g.userData.phase)*.15;}let x=moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),z=moveZ+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(x,z);if(len>1){x/=len;z/=len}const speed=dashT>0?11:4.1;hero.position.x=THREE.MathUtils.clamp(hero.position.x+x*speed*dt,-17,17);hero.position.z=THREE.MathUtils.clamp(hero.position.z+z*speed*dt,-17,17);if(len>.08){hero.rotation.y=Math.atan2(x,z);hero.position.y=Math.sin(elapsed*12)*.035}else hero.position.y=Math.sin(elapsed*2.2)*.018;glyphOrbit.forEach((g,i)=>{g.position.y=1.05+Math.sin(elapsed*1.7+i*.8)*.055;g.material.opacity=.72+Math.sin(elapsed*2+i)*.22;});
 dashT=Math.max(0,dashT-dt);dashCd=Math.max(0,dashCd-dt);attackT=Math.max(0,attackT-dt);invuln=Math.max(0,invuln-dt);comboTime=Math.max(0,comboTime-dt);heroAura.intensity=THREE.MathUtils.lerp(heroAura.intensity,1.1,dt*5);
 if(attackT>0){sword.rotation.z=-.35-Math.sin((.42-attackT)/.42*Math.PI)*1.8}
 else sword.rotation.z=THREE.MathUtils.lerp(sword.rotation.z,-.35,dt*12);
