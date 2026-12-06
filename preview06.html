@@ -145,7 +145,7 @@ mesh(new THREE.SphereGeometry(.09,8,6),gold,sword,0,-1.49,.02);
 sword.position.set(.02,-.16,.02);sword.rotation.z=-.25;
 const heroAura=new THREE.PointLight(0xb6d985,1.1,4);heroAura.position.y=1.5;hero.add(heroAura);
 function makeEnemy(x,z){
- const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);g.userData={};
  const hide=mat(0x302d2a,.82,.12),corrupt= new THREE.MeshStandardMaterial({color:0x541e20,roughness:.48,metalness:.35,emissive:0x6d1018,emissiveIntensity:.75}),rust=mat(0x655344,.68,.42),bone=mat(0x9b927b,.88,.08);
  const torso=new THREE.Group();torso.position.y=.94;g.add(torso);
  mesh(new THREE.SphereGeometry(.39,12,10),hide,torso,0,0,0,1,1.25,.82);
