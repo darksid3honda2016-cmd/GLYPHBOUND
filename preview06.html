@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101711">
-<title>GLYPHBOUND — Classic Cinematic 3D Preview 0.6.7</title>
+<title>GLYPHBOUND — Premium Fantasy Visual Pass 0.6.8</title>
 <style>
 :root{color-scheme:dark;--gold:#d8c18b;--mint:#c5d5a8}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101711;color:#eee9d8;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
 canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
-.panel{background:linear-gradient(145deg,#171d16e8,#101711e8);border:1px solid #c9c1a044;border-radius:13px;box-shadow:0 8px 30px #0008,inset 0 0 22px #d8c89b0b;backdrop-filter:blur(12px)}
+.panel{background:linear-gradient(145deg,#34352beF 0%,#171d16ed 28%,#0b100dec 100%);border:1px solid #d7c18b88;border-radius:13px;box-shadow:0 9px 30px #000b,inset 0 1px 0 #fff2,inset 0 0 22px #d8c89b16,0 0 18px #b99a4a12;backdrop-filter:blur(14px)}
 #hud{position:fixed;top:env(safe-area-inset-top,8px);left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
 #brand{padding:10px 13px;letter-spacing:2px;font-size:11px;color:var(--mint);font-weight:800}
 #brand small{display:block;color:#a9aa91;font-size:8px;letter-spacing:2px;margin-top:3px}
@@ -21,7 +21,7 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
 #stick{width:112px;height:112px;border:1px solid #c5d5a866;border-radius:50%;background:radial-gradient(circle,#344b3299,#07130e99);position:relative;pointer-events:auto;touch-action:none;box-shadow:0 0 28px #a9bd7c1e}
 #knob{position:absolute;width:42px;height:42px;left:34px;top:34px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#f0ead9,#8a9b69);box-shadow:0 0 16px #d6d9a088}
 #buttons{display:flex;gap:9px;pointer-events:auto}
-button{font:800 9px system-ui;letter-spacing:1px;color:#f0ead9;border:1px solid #c5d5a877;background:linear-gradient(145deg,#354a31,#0b1c13);border-radius:50%;width:66px;height:66px;box-shadow:0 7px 22px #0009;touch-action:manipulation}
+button{font:800 9px system-ui;letter-spacing:1px;color:#f5edda;border:1px solid #d8c18ba8;background:linear-gradient(145deg,#777052 0%,#394637 22%,#111a14 72%,#080d0a 100%);border-radius:50%;width:66px;height:66px;box-shadow:0 7px 22px #000b,inset 0 1px 2px #fff5,inset 0 -5px 12px #0008,0 0 14px #c5a45a20;touch-action:manipulation}
 button:active{transform:scale(.94);filter:brightness(1.35)}
 #strike{border-color:#d9bd8399;color:#ffe9b8}
 #hint{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 130px);left:50%;transform:translateX(-50%);font-size:9px;color:#d1d9c1;text-shadow:0 2px 8px #000;white-space:nowrap;pointer-events:none}
@@ -36,11 +36,11 @@ h1{font-size:clamp(34px,10vw,54px);line-height:.94;letter-spacing:3px;margin:13p
 </style>
 </head>
 <body>
-<div id="hud"><div id="brand" class="panel">GLYPHBOUND <small>CINEMATIC 3D · ARMORED HERO MODEL & MOTION 0.6.7</small></div><div id="stats" class="panel">VITALITY <span id="hp">100</span><div class="bar"><i id="hpbar"></i></div><div style="margin-top:5px">SHARDS <span id="shards">0</span> · CORRUPTED <span id="kills">0</span></div></div></div>
+<div id="hud"><div id="brand" class="panel">GLYPHBOUND <small>PREMIUM FANTASY VISUAL PASS 0.6.8</small></div><div id="stats" class="panel">VITALITY <span id="hp">100</span><div class="bar"><i id="hpbar"></i></div><div style="margin-top:5px">SHARDS <span id="shards">0</span> · CORRUPTED <span id="kills">0</span></div></div></div>
 <div id="objective" class="panel"><b>THE SUNKEN GLADE</b><br>Explore the forest · Find the shrine</div>
 <div id="controls"><div id="stick"><div id="knob"></div></div><div id="buttons"><button id="dash">PHASE<br>DASH</button><button id="strike">RUNE<br>STRIKE</button></div></div>
 <div id="hint">DRAG TO MOVE · TAP RUNE STRIKE TO ATTACK</div><div id="toast" class="panel"></div>
-<div id="menu"><div id="card" class="panel"><div id="eyebrow">A NEW DIMENSION AWAKENS</div><h1>GLYPH<br>BOUND</h1><div style="color:#d9bd83;font-size:10px;letter-spacing:3px">THE VERDANT CIPHER</div><p>Step into the first cinematic 3D experiment. Explore a living isometric forest, face a corrupted guardian and awaken the ancient shrine.</p><button id="enter">ENTER THE GLYPHWOOD</button><p style="font-size:9px;color:#819b88">HERO ARMOR & LOCOMOTION PASS · NO ASCII EFFECTS · MAIN BETA 0.5 UNCHANGED</p></div></div>
+<div id="menu"><div id="card" class="panel"><div id="eyebrow">A NEW DIMENSION AWAKENS</div><h1>GLYPH<br>BOUND</h1><div style="color:#d9bd83;font-size:10px;letter-spacing:3px">THE VERDANT CIPHER</div><p>Step into the first cinematic 3D experiment. Explore a living isometric forest, face a corrupted guardian and awaken the ancient shrine.</p><button id="enter">ENTER THE GLYPHWOOD</button><p style="font-size:9px;color:#819b88">PREMIUM MATERIALS · GOLDEN-HOUR LIGHT · MAIN BETA 0.5 UNCHANGED</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 (()=>{
@@ -49,10 +49,21 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x17231a);scene.f
 const camera=new THREE.OrthographicCamera(-13,13,8,-8,.1,100);camera.position.set(15,19,15);camera.lookAt(0,0,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.prepend(renderer.domElement);
 const hemi=new THREE.HemisphereLight(0xcbd8bd,0x293022,2.0);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffe5b6,3.0);sun.position.set(-9,17,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;sun.shadow.bias=-.0003;scene.add(sun);
-const fill=new THREE.DirectionalLight(0x8ca8bb,.65);fill.position.set(10,8,-10);scene.add(fill);
+const sun=new THREE.DirectionalLight(0xffe5b6,3.0);sun.position.set(-9,17,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;sun.shadow.bias=-.0003;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x9db3c1,.82);fill.position.set(10,8,-10);scene.add(fill);
 const mat=(color,roughness=.9,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const groundMat=mat(0x48523a),grassMat=[mat(0x536342),mat(0x606b47),mat(0x3d5038),mat(0x69704c)],bark=mat(0x594632),leafMats=[mat(0x344b32),mat(0x43583a),mat(0x526442),mat(0x65704b)],stone=mat(0x777766),stoneLight=mat(0x96927a),gold=mat(0xc6a96d,.48,.55),armor=mat(0x48534b,.48,.55),dark=mat(0x202a24,.72,.25),cloth=mat(0x4d5841),skin=mat(0xc4b69a),enemyMat=mat(0x51483c),glowMat=new THREE.MeshStandardMaterial({color:0xd8ed9b,emissive:0x9bc65a,emissiveIntensity:2.2,roughness:.4});
+function makeSurfaceTexture(base,detail,seed=1){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d');
+ ctx.fillStyle=base;ctx.fillRect(0,0,512,512);let n=seed;
+ const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};
+ for(let i=0;i<12500;i++){const x=rand()*512,y=rand()*512,r=.35+rand()*2.8;ctx.globalAlpha=.035+rand()*.16;ctx.fillStyle=rand()>.5?detail:'#171a12';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+ ctx.globalAlpha=.12;for(let i=0;i<90;i++){const x=rand()*512,y=rand()*512;ctx.strokeStyle=detail;ctx.lineWidth=.5+rand()*2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(rand()-.5)*35,y+(rand()-.5)*35);ctx.stroke()}
+ ctx.globalAlpha=1;const t=new THREE.CanvasTexture(canvas);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const groundTexture=makeSurfaceTexture('#555a42','#9a8b62',41);groundTexture.repeat.set(13,13);
+const barkTexture=makeSurfaceTexture('#493727','#9a7950',17);barkTexture.repeat.set(1.5,2.5);
+const stoneTexture=makeSurfaceTexture('#777566','#c2b99a',83);stoneTexture.repeat.set(2,2);
+const groundMat=new THREE.MeshStandardMaterial({color:0xffffff,map:groundTexture,bumpMap:groundTexture,bumpScale:.11,roughness:1}),grassMat=[mat(0x536342),mat(0x606b47),mat(0x3d5038),mat(0x69704c)],bark=new THREE.MeshStandardMaterial({color:0xffffff,map:barkTexture,bumpMap:barkTexture,bumpScale:.08,roughness:1}),leafMats=[mat(0x344b32),mat(0x43583a),mat(0x526442),mat(0x65704b)],stone=new THREE.MeshStandardMaterial({color:0xffffff,map:stoneTexture,bumpMap:stoneTexture,bumpScale:.055,roughness:.96}),stoneLight=mat(0x96927a),gold=mat(0xc6a96d,.48,.55),armor=mat(0x48534b,.48,.55),dark=mat(0x202a24,.72,.25),cloth=mat(0x4d5841),skin=mat(0xc4b69a),enemyMat=mat(0x51483c),glowMat=new THREE.MeshStandardMaterial({color:0xd8ed9b,emissive:0x9bc65a,emissiveIntensity:2.2,roughness:.4});
 const geo={sphere:new THREE.SphereGeometry(1,12,10),box:new THREE.BoxGeometry(1,1,1),cyl:new THREE.CylinderGeometry(1,1,1,8),cone:new THREE.ConeGeometry(1,1,8)};
 function mesh(g,m,parent,x=0,y=0,z=0,sx=1,sy=1,sz=1){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const floor=mesh(new THREE.PlaneGeometry(70,70),groundMat,scene,0,-.12,0,1,1,1);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;
@@ -89,7 +100,7 @@ const obelisk=mesh(new THREE.OctahedronGeometry(.8,0),stoneLight,shrine,0,1.35,0
 const rune=mesh(new THREE.TorusGeometry(.38,.045,8,24),glowMat,shrine,0,1.4,0);rune.rotation.x=Math.PI/2;
 const hero=new THREE.Group();scene.add(hero);
 const body=new THREE.Group();hero.add(body);
-const capeMat=mat(0x39483b,.95),trimMat=mat(0x9b8250,.55,.45),steel=mat(0x89918a,.38,.72),leather=mat(0x49382a,.95),visorMat=new THREE.MeshStandardMaterial({color:0x17211d,metalness:.65,roughness:.25,emissive:0x9dba83,emissiveIntensity:.45});
+const capeMat=mat(0x39483b,.95),trimMat=mat(0xb79a5e,.42,.68),steel=mat(0x9da69e,.3,.82),leather=mat(0x49382a,.95),visorMat=new THREE.MeshStandardMaterial({color:0x17211d,metalness:.65,roughness:.25,emissive:0x9dba83,emissiveIntensity:.45});
 mesh(new THREE.CylinderGeometry(.27,.32,.72,10),armor,body,0,1.08,0);
 mesh(new THREE.SphereGeometry(.29,12,10),armor,body,0,1.38,0,1,.72,.86);
 mesh(new THREE.BoxGeometry(.43,.48,.1),steel,body,0,1.13,.19,.95,1,1);
@@ -147,8 +158,7 @@ stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCap
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '){e.preventDefault();attack()}if(e.key==='Shift')dash()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;for(const f of fireflies){f.position.y=f.userData.baseY+Math.sin(elapsed*f.userData.speed+f.userData.phase)*.22;f.position.x+=Math.sin(elapsed*.35+f.userData.phase)*.0009;f.material.opacity=.25+(.45*(.5+.5*Math.sin(elapsed*2+f.userData.phase)))}if(started){let x=moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),z=moveZ+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(x,z);if(len>1){x/=len;z/=len}const speed=dashT>0?11:4.1;hero.position.x=THREE.MathUtils.clamp(hero.position.x+x*speed*dt,-17,17);hero.position.z=THREE.MathUtils.clamp(hero.position.z+z*speed*dt,-17,17);if(len>.08){hero.rotation.y=Math.atan2(x,z);hero.position.y=Math.sin(elapsed*12)*.035}else hero.position.y=Math.sin(elapsed*2.2)*.018;const gait=Math.min(1,len*1.5)*(dashT>0?1.8:1);legs[0].rotation.x=Math.sin(elapsed*10)*(gait*.62);legs[1].rotation.x=-Math.sin(elapsed*10)*(gait*.62);arms[0].rotation.x=-Math.sin(elapsed*10)*(gait*.22);arms[1].rotation.x=Math.sin(elapsed*10)*(gait*.22);cape.rotation.x=-.08+Math.sin(elapsed*5)*.055+gait*.09;
 dashT=Math.max(0,dashT-dt);dashCd=Math.max(0,dashCd-dt);attackT=Math.max(0,attackT-dt);invuln=Math.max(0,invuln-dt);comboTime=Math.max(0,comboTime-dt);heroAura.intensity=THREE.MathUtils.lerp(heroAura.intensity,1.1,dt*5);
-if(attackT>0){sword.rotation.z=-.25-Math.sin((.42-attackT)/.42*Math.PI)*1.8;arms[1].rotation.x=-.45}else{arms[1].rotation.x=THREE.MathUtils.lerp(arms[1].rotation.x,Math.sin(elapsed*10)*(Math.min(1,Math.hypot(moveX,moveZ)*1.5)*.22),dt*8)}
-else sword.rotation.z=THREE.MathUtils.lerp(sword.rotation.z,-.35,dt*12);
+if(attackT>0){sword.rotation.z=-.25-Math.sin((.42-attackT)/.42*Math.PI)*1.8;arms[1].rotation.x=-.45}else{arms[1].rotation.x=THREE.MathUtils.lerp(arms[1].rotation.x,Math.sin(elapsed*10)*(Math.min(1,Math.hypot(moveX,moveZ)*1.5)*.22),dt*8);sword.rotation.z=THREE.MathUtils.lerp(sword.rotation.z,-.35,dt*12)}
 for(const e of enemies){if(!e.userData.alive)continue;e.userData.phase+=dt;e.userData.hit=Math.max(0,e.userData.hit-dt);e.position.y=Math.sin(e.userData.phase*3)*.06;const dx=hero.position.x-e.position.x,dz=hero.position.z-e.position.z,d=Math.hypot(dx,dz);if(d<8&&d>1.05){e.position.x+=dx/d*dt*.95;e.position.z+=dz/d*dt*.95}if(d<1.05&&invuln<=0){hp=Math.max(0,hp-10);invuln=.8;burst(hero.position.clone().add(new THREE.Vector3(0,1,0)),0xff8975,8);if(hp===0){hp=100;hero.position.set(0,0,0);notify('THE GLADE RESTORES YOUR STRENGTH')}}}
 if(hero.position.distanceTo(new THREE.Vector3(5,0,-5))<2.0&&shards<3){shards=3;burst(shrine.position.clone().add(new THREE.Vector3(0,2,0)),0xd8ed9b,45);notify('THE VERDANT SHRINE AWAKENS · +3 SHARDS')}
 for(let i=particles.length-1;i>=0;i--){const p=particles[i],u=p.userData;p.position.addScaledVector(u.v,dt);u.v.y-=5*dt;u.life-=dt;p.scale.multiplyScalar(.985);p.material.opacity=Math.max(0,u.life);if(u.life<=0){scene.remove(p);p.geometry.dispose();p.material.dispose();particles.splice(i,1)}}
