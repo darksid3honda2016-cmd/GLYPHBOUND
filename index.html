@@ -58,6 +58,26 @@ let obelisk={x:worldW*tile/2+tile*8,y:worldH*tile/2-tile*7,active:false};
 let chests=[], discovered=new Set(), kills=0, openedChests=0, questStage=0;
 let joy={x:0,y:0,on:false,id:null},keys={};let sound=true,audio=null,shake=0,elapsed=0;
 const glyphs=['░','▒','▓','╱','╲','╳','┼','╬','╪','╫','╭','╮','╰','╯','┤','├','┬','┴','⌁','⌘','∆','◈','◇','◆','✧','✦','♧','♤','♠','†','‡','⌖','⌬','∴','∵','⋇','⋈','⟡','⟁','ᚱ','ᚷ','ᛟ'];
+let matrixStreams=[];
+function drawMatrix(){
+ const count=Math.ceil(W/30)+2;
+ while(matrixStreams.length<count)matrixStreams.push({x:matrixStreams.length*30+8,y:Math.random()*H,speed:24+Math.random()*54,len:4+Math.floor(Math.random()*8),seed:Math.random()*glyphs.length});
+ if(matrixStreams.length>count)matrixStreams.length=count;
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='13px monospace';
+ for(let i=0;i<matrixStreams.length;i++){
+  const st=matrixStreams[i];
+  st.y+=st.speed*(1/60);
+  if(st.y-st.len*17>H+20){st.y=-Math.random()*H*.35;st.speed=24+Math.random()*54;st.len=4+Math.floor(Math.random()*8);st.seed=Math.random()*glyphs.length}
+  for(let j=0;j<st.len;j++){
+   const yy=st.y-j*17;if(yy<-18||yy>H+18)continue;
+   const idx=(Math.floor(st.seed+j*3+elapsed*1.7)+glyphs.length*10)%glyphs.length;
+   ctx.globalAlpha=(j===0?.25:.075+(1-j/st.len)*.11);
+   ctx.fillStyle=j===0?'#caffd8':'#39d978';
+   ctx.fillText(glyphs[idx],st.x,yy);
+  }
+ }
+ ctx.restore();ctx.globalAlpha=1;
+}
 function hash(x,y){let n=Math.sin(x*127.1+y*311.7+worldSeed)*43758.5453;return n-Math.floor(n)}
 function terrain(x,y){let h=hash(x,y),ridge=Math.sin(x*.12)+Math.cos(y*.11);if(h>.91)return 3;if(h>.78)return 2;if(h>.48)return 1;if(ridge>1.45)return 4;return 0}
 for(let y=0;y<worldH;y++)for(let x=0;x<worldW;x++)tiles.push(terrain(x,y));
@@ -128,7 +148,7 @@ let ch=glyphs[Math.floor(h*glyphs.length)];ctx.font=(t===3?15:12)+'px monospace'
 if(t===2&&h>.83){ctx.fillStyle='#8baf70';ctx.font='16px monospace';ctx.fillText('♣',x+14,y+13)}
 if(t===3){ctx.fillStyle='#d3f66d';ctx.globalAlpha=.25;ctx.fillText('✧',x+14,y+14);ctx.globalAlpha=1}
 }
-let px=player.x-cam.x,py=player.y-cam.y;
+// Ambient Matrix-code rain: drawn beneath gameplay sprites and never captures input.\ndrawMatrix();\nlet px=player.x-cam.x,py=player.y-cam.y;
 function glow(x,y,r,col,a){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col.replace('ALPHA',a));g.addColorStop(1,col.replace('ALPHA','0'));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
 // treasure caches
 for(let chest of chests){let x=chest.x-cam.x,y=chest.y-cam.y;if(x<-25||y<-25||x>W+25||y>H+25)continue;glow(x,y,28,'rgba(255,205,105,ALPHA)',chest.opened?'.05':'.22');ctx.font='18px monospace';ctx.textAlign='center';ctx.fillStyle=chest.opened?'#806b45':'#ffd27a';ctx.fillText(chest.opened?'▱':'▣',x,y+5)}
