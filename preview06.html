@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101711">
-<title>GLYPHBOUND — Hero Glyph Forge 0.6.3</title>
+<title>GLYPHBOUND — Hero Glyph Forge 0.6.4</title>
 <style>
 :root{color-scheme:dark;--gold:#d8c18b;--mint:#c5d5a8}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101711;color:#eee9d8;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
@@ -36,11 +36,11 @@ h1{font-size:clamp(34px,10vw,54px);line-height:.94;letter-spacing:3px;margin:13p
 </style>
 </head>
 <body>
-<div id="hud"><div id="brand" class="panel">GLYPHBOUND <small>LIVING GLYPH WORLD · TRUE GLYPH WARRIOR · 0.6.3</small></div><div id="stats" class="panel">VITALITY <span id="hp">100</span><div class="bar"><i id="hpbar"></i></div><div style="margin-top:5px">SHARDS <span id="shards">0</span> · CORRUPTED <span id="kills">0</span></div></div></div>
+<div id="hud"><div id="brand" class="panel">GLYPHBOUND <small>LIVING GLYPH WORLD · NATURAL FOREST PASS · 0.6.4</small></div><div id="stats" class="panel">VITALITY <span id="hp">100</span><div class="bar"><i id="hpbar"></i></div><div style="margin-top:5px">SHARDS <span id="shards">0</span> · CORRUPTED <span id="kills">0</span></div></div></div>
 <div id="objective" class="panel"><b>THE SUNKEN GLADE</b><br>Explore the forest · Find the shrine</div><div id="weather" class="panel">GLYPH WEATHER <span id="weatherName">· MIST &amp; WIND</span></div>
 <div id="controls"><div id="stick"><div id="knob"></div></div><div id="buttons"><button id="dash">PHASE<br>DASH</button><button id="strike">RUNE<br>STRIKE</button></div></div>
 <div id="hint">DRAG TO MOVE · TAP RUNE STRIKE TO ATTACK</div><div id="toast" class="panel"></div>
-<div id="menu"><div id="card" class="panel"><div id="eyebrow">A NEW DIMENSION AWAKENS</div><h1>GLYPH<br>BOUND</h1><div style="color:#d9bd83;font-size:10px;letter-spacing:3px">THE VERDANT CIPHER</div><p>Enter a dimensional ASCII fantasy world. Glyphs form the forest, armor, stone and creatures. Explore, fight the corrupted and awaken the ancient shrine.</p><button id="enter">ENTER THE GLYPHWOOD</button><p style="font-size:9px;color:#819b88">GLYPH-BUILT WARRIOR SILHOUETTE · 3D LIGHTING · NO MATRIX RAIN · MAIN BETA 0.5 UNCHANGED</p></div></div>
+<div id="menu"><div id="card" class="panel"><div id="eyebrow">A NEW DIMENSION AWAKENS</div><h1>GLYPH<br>BOUND</h1><div style="color:#d9bd83;font-size:10px;letter-spacing:3px">THE VERDANT CIPHER</div><p>Enter a dimensional ASCII fantasy world. Glyphs form the forest, armor, stone and creatures. Explore, fight the corrupted and awaken the ancient shrine.</p><button id="enter">ENTER THE GLYPHWOOD</button><p style="font-size:9px;color:#819b88">NATURAL GRASS & TREES · GLYPH WARRIOR · NO MATRIX RAIN · MAIN BETA 0.5 UNCHANGED</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 (()=>{
@@ -62,7 +62,7 @@ function glyphTexture(base,ink,seed=1){
 }
 function glyphMaterial(color,base,ink,seed,roughness=.85,metalness=0){return new THREE.MeshStandardMaterial({color,map:glyphTexture(base,ink,seed),roughness,metalness})}
 
-const groundMat=glyphMaterial(0x48523a,'#778265','#34432e',17),grassMat=[mat(0x536342),mat(0x606b47),mat(0x3d5038),mat(0x69704c)],bark=glyphMaterial(0x594632,'#a18a65','#493a2b',29),leafMats=[glyphMaterial(0x344b32,'#788b61','#263c2b',31),glyphMaterial(0x43583a,'#8b9a68','#31472f',47),glyphMaterial(0x526442,'#a0a778','#3a5035',61),glyphMaterial(0x65704b,'#b0ae7b','#45583a',73)],stone=glyphMaterial(0x777766,'#b0ad91','#656957',89),stoneLight=glyphMaterial(0x96927a,'#d0c59b','#77765f',101),gold=glyphMaterial(0xc6a96d,'#f1dca5','#8c6e39',113,.48,.55),armor=glyphMaterial(0x48534b,'#9aa38d','#303a35',127,.48,.55),dark=glyphMaterial(0x202a24,'#68756a','#17231e',139,.72,.25),cloth=glyphMaterial(0x4d5841,'#9ca27a','#34432f',151),skin=glyphMaterial(0xc4b69a,'#e5d8bd','#897b67',163),enemyMat=glyphMaterial(0x51483c,'#9a8068','#342c28',179),glowMat=new THREE.MeshStandardMaterial({color:0xd8ed9b,emissive:0x9bc65a,emissiveIntensity:2.2,roughness:.4});
+const groundMat=mat(0x48523a),grassMat=[mat(0x536342),mat(0x606b47),mat(0x3d5038),mat(0x69704c)],bark=mat(0x594632),leafMats=[mat(0x344b32),mat(0x43583a),mat(0x526442),mat(0x65704b)],stone=glyphMaterial(0x777766,'#b0ad91','#656957',89),stoneLight=glyphMaterial(0x96927a,'#d0c59b','#77765f',101),gold=glyphMaterial(0xc6a96d,'#f1dca5','#8c6e39',113,.48,.55),armor=glyphMaterial(0x48534b,'#9aa38d','#303a35',127,.48,.55),dark=glyphMaterial(0x202a24,'#68756a','#17231e',139,.72,.25),cloth=glyphMaterial(0x4d5841,'#9ca27a','#34432f',151),skin=glyphMaterial(0xc4b69a,'#e5d8bd','#897b67',163),enemyMat=glyphMaterial(0x51483c,'#9a8068','#342c28',179),glowMat=new THREE.MeshStandardMaterial({color:0xd8ed9b,emissive:0x9bc65a,emissiveIntensity:2.2,roughness:.4});
 const geo={sphere:new THREE.SphereGeometry(1,12,10),box:new THREE.BoxGeometry(1,1,1),cyl:new THREE.CylinderGeometry(1,1,1,8),cone:new THREE.ConeGeometry(1,1,8)};
 function mesh(g,m,parent,x=0,y=0,z=0,sx=1,sy=1,sz=1){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const floor=mesh(new THREE.PlaneGeometry(70,70),groundMat,scene,0,-.12,0,1,1,1);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;
