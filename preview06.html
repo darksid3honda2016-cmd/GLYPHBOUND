@@ -7,8 +7,8 @@
 <title>GLYPHBOUND — Free Look Controls</title>
 <style>
 :root{color-scheme:dark;--gold:#d8c18b;--mint:#c5d5a8}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101711;color:#eee9d8;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
-canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#101711;color:#eee9d8;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+canvas{position:fixed;inset:0;display:block;width:100vw;height:100dvh}
 .panel{background:linear-gradient(145deg,#34352beF 0%,#171d16ed 28%,#0b100dec 100%);border:1px solid #d7c18b88;border-radius:13px;box-shadow:0 9px 30px #000b,inset 0 1px 0 #fff2,inset 0 0 22px #d8c89b16,0 0 18px #b99a4a12;backdrop-filter:blur(14px)}
 #hud{position:fixed;top:env(safe-area-inset-top,8px);left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
 #brand{padding:10px 13px;letter-spacing:2px;font-size:11px;color:var(--mint);font-weight:800}
@@ -48,7 +48,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x17231a);scene.fog=new THREE.FogExp2(0x17231a,.027);
 const camera=new THREE.OrthographicCamera(-13,13,8,-8,.1,100);camera.position.set(15,19,15);camera.lookAt(0,0,0);const perspectiveCamera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.08,120);let activeCamera=camera,freeLook=false;let orbitYaw=.78,orbitPitch=.72,orbitDistance=28,orbitPointers=new Map(),pinchStart=0,lastPinchDistance=0;const AudioCtx=window.AudioContext||window.webkitAudioContext;let audioCtx=null,soundOn=true,masterVolume=.65;function playTone(freq,duration,type='sine',gain=.12){if(!soundOn||masterVolume<=0||!AudioCtx)return;try{audioCtx=audioCtx||new AudioCtx();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(45,freq*.48),audioCtx.currentTime+duration);g.gain.setValueAtTime(gain*masterVolume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}}
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.prepend(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(innerWidth,innerHeight,false);renderer.domElement.style.width='100vw';renderer.domElement.style.height='100dvh';renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.prepend(renderer.domElement);
 const hemi=new THREE.HemisphereLight(0xcbd8bd,0x293022,2.0);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffe5b6,3.0);sun.position.set(-9,17,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;sun.shadow.bias=-.0003;scene.add(sun);
 const fill=new THREE.DirectionalLight(0x9db3c1,.82);fill.position.set(10,8,-10);scene.add(fill);
@@ -236,7 +236,7 @@ const target=new THREE.Vector3(hero.position.x,0,hero.position.z);if(!freeLook){
 runeRing.rotation.z=elapsed*.35;runeRing.material.emissiveIntensity=1.5+Math.sin(elapsed*2)*.8;obelisk.rotation.y+=dt*.12;
 renderer.render(scene,activeCamera)}
 loop();
-addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);const aspect=innerWidth/innerHeight;const view=8;camera.left=-view*aspect;camera.right=view*aspect;camera.top=view;camera.bottom=-view;camera.updateProjectionMatrix();perspectiveCamera.aspect=aspect;perspectiveCamera.updateProjectionMatrix()});
+function resizeGameViewport(){const vv=window.visualViewport;const w=Math.max(1,Math.round(vv?vv.width:window.innerWidth));const h=Math.max(1,Math.round(vv?vv.height:window.innerHeight));const aspect=w/h;const view=8;renderer.setSize(w,h,false);camera.left=-view*aspect;camera.right=view*aspect;camera.top=view;camera.bottom=-view;camera.updateProjectionMatrix();perspectiveCamera.aspect=aspect;perspectiveCamera.updateProjectionMatrix()}resizeGameViewport();addEventListener('resize',resizeGameViewport,{passive:true});addEventListener('orientationchange',()=>requestAnimationFrame(resizeGameViewport),{passive:true});if(window.visualViewport)window.visualViewport.addEventListener('resize',resizeGameViewport,{passive:true});
 })();
 </script>
 </body></html>
